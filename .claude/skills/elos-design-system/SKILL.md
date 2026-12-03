@@ -38,28 +38,27 @@ inteira, sem ponto de exclamação em série.
 
 | Token | Hex | Uso |
 | --- | --- | --- |
-| `--navy-950` | `#0a1930` | Fundos escuros, footer, seções de destaque |
-| `--navy-900` | `#0f2540` | Títulos, topo de gradientes escuros |
-| `--navy-800` | `#123a5e` | Botão primário, preço, texto forte |
-| `--navy-700` | `#1a4b78` | Estados intermediários |
-| `--teal-600` | `#2c6e8e` | Ícones, eyebrow, hover primário |
-| `--teal-500` | `#3a86ab` | Acento, bordas ativas, glow |
-| `--teal-300` | `#7fb8d3` | Acento sobre fundo escuro, labels |
+| `--navy-950` | `#08192b` | Fundos escuros profundos, footer, seções de destaque |
+| `--navy-900` | `#0e2a47` | **Azul Noite oficial** — títulos, topo de gradientes escuros |
+| `--navy-800` | `#13385e` | Botão primário, preço, texto forte |
+| `--navy-700` | `#1b4d80` | Estados intermediários |
+| `--teal-600` | `#1472b0` | Ícones, eyebrow, hover primário (contraste AA em fundo claro) |
+| `--teal-500` | `#1a8ad4` | **Azul Elos oficial** — acento principal, bordas ativas, glow |
+| `--teal-300` | `#6cb8eb` | Acento sobre fundo escuro, labels |
 | `--gold-500` | `#b9975b` | **Acento premium**: tag de lançamento, estrelas, filetes |
 | `--gray-50` | `#edefe9` | Fundo de seção alternada |
 | `--gray-100` | `#e0e2dc` | Divisores, fundo sutil |
 | `--gray-300` | `#cdcfc8` | Bordas, texto sobre navy |
-| `--gray-600` | `#5b6774` | Texto de apoio |
+| `--gray-600` | `#4a5b70` | **Grafite oficial** — texto de apoio |
 | `--bg-ice` | `#f5f6f2` | Fundo gelo, seções claras |
 | `--bg-ice-light` | `#f9faf7` | Fundo gelo mais claro |
 
-> **Nota (2026-08-05):** a família de neutros deixou de ser cinza azulado e
-> passou a ser **gelo levemente quente**, por decisão do cliente. O navy e o
-> teal continuam frios de propósito — é esse contraste morno/frio que dá o ar
-> caro. Não "corrigir" os neutros de volta para tons azulados.
+> **Nota (Kit Oficial Elos Imóveis):** paleta alinhada ao manual `ELOS-IMOVEIS-kit`
+> (`Azul Noite #0E2A47`, `Azul Elos #1A8AD4`, `Grafite #4A5B70` e fonte `Outfit`).
+> Os neutros continuam em gelo levemente quente (`#f5f6f2`).
 
 Derivados permitidos (já definidos em `:root`): `--gold-300`, `--gold-700`,
-`--teal-100`, `--teal-050`. **Qualquer outra cor precisa de aprovação.**
+`--teal-100` (`#d8ecfa`), `--teal-050` (`#eef7fd`). **Qualquer outra cor precisa de aprovação.**
 
 Exceções funcionais já aprovadas — não são cores de marca, são cores de sistema:
 

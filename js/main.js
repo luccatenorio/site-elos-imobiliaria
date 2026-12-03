@@ -141,7 +141,7 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
   $$('.has-dropdown > a').forEach(link => {
     link.addEventListener('click', (e) => {
       // Mesmo breakpoint do menu mobile no style.css — mudou lá, muda aqui.
-      if (window.innerWidth <= 1150) {
+      if (window.innerWidth <= 1180) {
         e.preventDefault();
         link.closest('.has-dropdown').classList.toggle('is-open');
       }
@@ -160,98 +160,97 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
 
 /* -------------------------------------------------- Reveal ao rolar ------ */
 (() => {
-  // Stagger declarado no container pai: data-reveal-stagger="80"
-  $$('[data-reveal-stagger]').forEach(group => {
-    const step = parseInt(group.dataset.revealStagger, 10) || 80;
-    $$('[data-reveal]', group).forEach((el, i) => {
-      if (!el.style.getPropertyValue('--reveal-delay')) {
-        el.style.setProperty('--reveal-delay', `${i * step}ms`);
-      }
-    });
-  });
-
   const targets = $$('[data-reveal]');
   if (!targets.length) return;
 
+  // Google-First: conteúdo já nasce 100% visível no HTML/CSS (opacity: 1).
+  // Apenas elementos abaixo da dobra atual recebem uma transição curta e sutil
+  // (sem opacity: 0 e sem blur), eliminando espaços em branco e títulos sobrepostos.
   if (REDUCED_MOTION || !('IntersectionObserver' in window)) {
     targets.forEach(el => el.classList.add('is-visible'));
     return;
   }
 
+  $$('[data-reveal-stagger]').forEach(group => {
+    const step = Math.min(parseInt(group.dataset.revealStagger, 10) || 45, 55);
+    $$('[data-reveal]', group).forEach((el, i) => {
+      if (!el.style.getPropertyValue('--reveal-delay')) {
+        el.style.setProperty('--reveal-delay', `${Math.min(i * step, 180)}ms`);
+      }
+    });
+  });
+
+  const reveal = (el) => {
+    el.classList.add('is-visible');
+    window.setTimeout(() => el.classList.remove('reveal-pending'), 520);
+  };
+
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (!entry.isIntersecting) return;
-      entry.target.classList.add('is-visible');
+      reveal(entry.target);
       observer.unobserve(entry.target);
     });
-  }, { threshold: 0.2, rootMargin: '0px 0px -100px 0px' });
+  }, { threshold: 0.01, rootMargin: '0px 0px 80px 0px' });
 
-  targets.forEach(el => observer.observe(el));
-})();
-
-
-/* ------------------------------------------------ Contador de Stats ------- */
-(() => {
-  const statsSection = $('.section-stats');
-  if (!statsSection) return;
-
-  const countEls = $$('[data-count]', statsSection);
-
-  // Inicializa todos com 0
-  countEls.forEach(el => {
-    const prefix = el.dataset.prefix || '';
-    const suffix = el.dataset.suffix || '';
-    el.textContent = `${prefix}0${suffix}`;
+  const vh = window.innerHeight || 800;
+  targets.forEach(el => {
+    if (el.matches('.section-head, h1, h2, h3, .eyebrow, .eyebrow-line')) {
+      el.classList.add('is-visible');
+      return;
+    }
+    const rect = el.getBoundingClientRect();
+    if (rect.top <= vh * 0.95) {
+      el.classList.add('is-visible');
+      return;
+    }
+    el.classList.add('reveal-pending');
+    observer.observe(el);
   });
-
-  function animateCounter(el) {
-    if (el.dataset.animated) return;
-    el.dataset.animated = 'true';
-
-    const target = parseInt(el.dataset.count, 10);
-    const prefix = el.dataset.prefix || '';
-    const suffix = el.dataset.suffix || '';
-    const duration = 1800;
-    const start = performance.now();
-
-    function step(now) {
-      const elapsed = now - start;
-      const progress = Math.min(elapsed / duration, 1);
-      const easeProgress = 1 - Math.pow(1 - progress, 3);
-      const current = Math.floor(easeProgress * target);
-
-      el.textContent = `${prefix}${current}${suffix}`;
-
-      if (progress < 1) {
-        requestAnimationFrame(step);
-      } else {
-        el.textContent = `${prefix}${target}${suffix}`;
-      }
-    }
-
-    requestAnimationFrame(step);
-  }
-
-  let animated = false;
-
-  function checkAndAnimate() {
-    if (animated) return;
-    const rect = statsSection.getBoundingClientRect();
-    // Exige que o topo da seção de estatísticas tenha subido até a metade superior da visão (35% da tela)
-    const inView = rect.top <= window.innerHeight * 0.35 && rect.bottom >= 0;
-
-    if (inView) {
-      animated = true;
-      countEls.forEach(el => animateCounter(el));
-      window.removeEventListener('scroll', checkAndAnimate);
-    }
-  }
-
-  window.addEventListener('scroll', checkAndAnimate, { passive: true });
 })();
 
 
 /* ------------------------------------------------------------- Hero ------ */
+window.heroFeaturedItems = window.heroFeaturedItems || [
+  {
+    id: '',
+    tagClass: 'tag-launch',
+    tagText: 'Lançamento',
+    title: 'Residencial Fernão Dias',
+    location: 'Belo Horizonte - MG',
+    priceLabel: 'Entrada a partir de',
+    price: 'R$ 22.500',
+    thumb1: 'https://picsum.photos/seed/elos-int1/600/440',
+    thumb2: 'https://picsum.photos/seed/elos-int2/600/440',
+    url: '#empreendimentos'
+  },
+  {
+    id: '',
+    tagClass: 'tag-ready',
+    tagText: 'Pronto para morar',
+    title: 'Residencial Vale das Águas',
+    location: 'Contagem - MG',
+    priceLabel: 'Unidades a partir de',
+    price: 'R$ 289.000',
+    thumb1: 'https://picsum.photos/seed/elos-int3/600/440',
+    thumb2: 'https://picsum.photos/seed/elos-int4/600/440',
+    url: '#empreendimentos'
+  },
+  {
+    id: '',
+    tagClass: 'tag-construction',
+    tagText: 'Em construção',
+    title: 'Residencial Vista Serra',
+    location: 'Contagem e Região - MG',
+    priceLabel: 'Unidades a partir de',
+    price: 'R$ 298.900',
+    thumb1: 'https://picsum.photos/seed/elos-int5/600/440',
+    thumb2: 'https://picsum.photos/seed/elos-int6/600/440',
+    url: '#empreendimentos'
+  }
+];
+window.currentHeroPropName = 'Residencial Fernão Dias';
+
 window.initHeroSlider = function() {
   const slides = $$('.hero-slide');
   const dotsWrap = $('#heroDots');
@@ -263,28 +262,76 @@ window.initHeroSlider = function() {
   let index = 0;
   let paused = false;
 
+  const propTag = $('#heroPropTag');
+  const propTitle = $('#heroPropTitle');
+  const propLoc = $('#heroPropLocation');
+  const propPriceLabel = $('#heroPropPriceLabel');
+  const propPrice = $('#heroPropPrice');
+  const propThumb1 = $('#heroPropThumb1');
+  const propThumb2 = $('#heroPropThumb2');
+  const propBtn = $('#heroPropBtn');
+  const propThumbsWrap = $('#heroShowcaseThumbs');
+
+  function syncShowcase(idx) {
+    const items = window.heroFeaturedItems || [];
+    const item = items[idx] || items[0];
+    if (!item) return;
+
+    window.currentHeroPropName = item.title || 'Destaque do Site';
+
+    if (propTag) {
+      propTag.className = `tag ${item.tagClass || 'tag-construction'}`;
+      propTag.innerHTML = `<i class="tag-dot"></i>${item.tagText || 'Em destaque'}`;
+    }
+    if (propTitle) propTitle.textContent = item.title || 'Empreendimento Elos';
+    if (propLoc) propLoc.textContent = item.location || 'Belo Horizonte e Região - MG';
+    if (propPriceLabel) propPriceLabel.textContent = item.priceLabel || 'Valor a partir de';
+    if (propPrice) propPrice.textContent = item.price || 'Sob consulta';
+    if (propThumb1 && item.thumb1) {
+      propThumb1.src = item.thumb1;
+      propThumb1.alt = `Foto 1 — ${item.title}`;
+    }
+    if (propThumb2 && item.thumb2) {
+      propThumb2.src = item.thumb2;
+      propThumb2.alt = `Foto 2 — ${item.title}`;
+    }
+    if (propBtn) {
+      propBtn.dataset.id = item.id || '';
+      propBtn.dataset.url = item.url || '#empreendimentos';
+    }
+    if (propThumbsWrap) {
+      propThumbsWrap.dataset.id = item.id || '';
+    }
+  }
+
+  function handleOpenActiveHeroProp(e) {
+    const targetId = e.currentTarget.dataset.id;
+    if (targetId && typeof window.openEnterpriseById === 'function') {
+      e.preventDefault();
+      window.openEnterpriseById(targetId);
+      return;
+    }
+    const fallbackUrl = e.currentTarget.dataset.url || '#empreendimentos';
+    if (fallbackUrl.startsWith('#')) {
+      e.preventDefault();
+      const sec = $(fallbackUrl);
+      if (sec) sec.scrollIntoView({ behavior: REDUCED_MOTION ? 'auto' : 'smooth' });
+    } else if (fallbackUrl && fallbackUrl !== '#') {
+      window.location.href = fallbackUrl;
+    }
+  }
+
+  if (propBtn && !propBtn.dataset.bound) {
+    propBtn.dataset.bound = 'true';
+    propBtn.addEventListener('click', handleOpenActiveHeroProp);
+  }
+  if (propThumbsWrap && !propThumbsWrap.dataset.bound) {
+    propThumbsWrap.dataset.bound = 'true';
+    propThumbsWrap.addEventListener('click', handleOpenActiveHeroProp);
+  }
+
   // Limpa dots antigos
   dotsWrap.innerHTML = '';
-
-  // Título palavra a palavra: cada palavra sobe de baixo, em cascata.
-  slides.forEach(slide => {
-    const title = $('[data-split]', slide);
-    if (!title || title.classList.contains('is-split')) return;
-    const words = title.textContent.trim().split(/\s+/);
-    title.textContent = '';
-    words.forEach((word, i) => {
-      const outer = document.createElement('span');
-      outer.className = 'word';
-      const inner = document.createElement('span');
-      inner.className = 'word-in';
-      inner.textContent = word;
-      inner.style.setProperty('--word-delay', `${180 + i * 70}ms`);
-      outer.appendChild(inner);
-      title.appendChild(outer);
-      if (i < words.length - 1) title.appendChild(document.createTextNode(' '));
-    });
-    requestAnimationFrame(() => title.classList.add('is-split'));
-  });
 
   // Dots com barra de preenchimento
   slides.forEach((_, i) => {
@@ -325,6 +372,7 @@ window.initHeroSlider = function() {
     });
 
     index = target;
+    syncShowcase(index);
     if (dots[index]) restartDotFill(dots[index]);
     restart();
   }
@@ -348,17 +396,216 @@ window.initHeroSlider = function() {
     newNext.addEventListener('click', () => goTo(index + 1));
   }
 
-  const hero = $('.hero');
-  if (hero) {
-    hero.addEventListener('mouseenter', () => { paused = true; });
-    hero.addEventListener('mouseleave', () => { paused = false; });
+  const showcase = $('#heroPropertyShowcase');
+  if (showcase && !showcase.dataset.hoverBound) {
+    showcase.dataset.hoverBound = 'true';
+    showcase.addEventListener('mouseenter', () => { paused = true; });
+    showcase.addEventListener('mouseleave', () => { paused = false; });
   }
 
+  const heroForm = $('#heroLeadForm');
+  if (heroForm && !heroForm.dataset.focusBound) {
+    heroForm.dataset.focusBound = 'true';
+    heroForm.addEventListener('focusin', () => { paused = true; });
+    heroForm.addEventListener('focusout', () => { paused = false; });
+  }
+
+  syncShowcase(0);
   if (dots[0]) restartDotFill(dots[0]);
   restart();
 };
 
 window.initHeroSlider();
+
+
+/* --------------------- Simulador & Captura Hero (Direto pro CRM ELOS) ---- */
+(() => {
+  const form = $('#heroLeadForm');
+  if (!form) return;
+
+  const fieldsWrap = $('#heroFormBody');
+  const resultWrap = $('#heroSimResult');
+  const simSummaryBox = $('#heroSimBox');
+  const simWaBtn = $('#heroSimWaBtn');
+  const resetBtn = $('#btnHeroSimReset');
+  const phoneInput = $('#hf-telefone');
+  const rendaInput = $('#hf-renda');
+
+  // Máscara de telefone brasileiro: (31) 90000-0000
+  if (phoneInput) {
+    phoneInput.addEventListener('input', () => {
+      const digits = phoneInput.value.replace(/\D/g, '').slice(0, 11);
+      let out = digits;
+      if (digits.length > 2) out = `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+      if (digits.length > 7) {
+        const cut = digits.length > 10 ? 7 : 6;
+        out = `(${digits.slice(0, 2)}) ${digits.slice(2, cut)}-${digits.slice(cut)}`;
+      }
+      phoneInput.value = out;
+    });
+  }
+
+  // Máscara amigável de moeda (R$ 4.500)
+  if (rendaInput) {
+    rendaInput.addEventListener('input', () => {
+      const digits = rendaInput.value.replace(/\D/g, '').slice(0, 7);
+      if (!digits) {
+        rendaInput.value = '';
+        return;
+      }
+      const num = parseInt(digits, 10);
+      rendaInput.value = 'R$ ' + num.toLocaleString('pt-BR');
+    });
+  }
+
+  function parseCurrencyNumber(str) {
+    const digits = String(str || '').replace(/\D/g, '');
+    return digits ? parseInt(digits, 10) : 0;
+  }
+
+  const HERO_RULES = {
+    'hf-nome': v => v.trim().length >= 3 || 'Informe seu nome.',
+    'hf-telefone': v => v.replace(/\D/g, '').length >= 10 || 'Informe o WhatsApp com DDD.',
+    'hf-renda': v => parseCurrencyNumber(v) >= 1000 || 'Informe a renda familiar aproximada.'
+  };
+
+  function validateHeroField(input) {
+    const rule = HERO_RULES[input.id];
+    if (!rule) return true;
+    const res = rule(input.value);
+    const field = input.closest('.field');
+    const errEl = field ? field.querySelector('.field-error') : null;
+
+    if (res === true) {
+      if (field) field.classList.remove('has-error');
+      if (errEl) errEl.textContent = '';
+      return true;
+    }
+    if (field) {
+      field.classList.remove('has-error');
+      void field.offsetWidth;
+      field.classList.add('has-error');
+    }
+    if (errEl) errEl.textContent = res;
+    return false;
+  }
+
+  Object.keys(HERO_RULES).forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('blur', () => { if (el.value) validateHeroField(el); });
+    el.addEventListener('input', () => {
+      const f = el.closest('.field');
+      if (f && f.classList.contains('has-error')) validateHeroField(el);
+    });
+  });
+
+  // Faixas oficiais Minha Casa Minha Vida 2026 (área urbana)
+  const FAIXAS_MCMV = [
+    { max: 3200, nome: 'Minha Casa Minha Vida — Faixa 1', teto: 'imóveis de até R$ 275 mil (maior subsídio do governo)' },
+    { max: 5000, nome: 'Minha Casa Minha Vida — Faixa 2', teto: 'imóveis de até R$ 275 mil com subsídio e juros reduzidos' },
+    { max: 9600, nome: 'Minha Casa Minha Vida — Faixa 3', teto: 'imóveis de até R$ 400 mil com taxas reduzidas' },
+    { max: 13000, nome: 'Minha Casa Minha Vida — Faixa 4', teto: 'imóveis de até R$ 600 mil' }
+  ];
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const requiredEls = ['hf-nome', 'hf-telefone', 'hf-renda']
+      .map(id => document.getElementById(id))
+      .filter(Boolean);
+
+    const allValid = requiredEls.every(el => validateHeroField(el));
+    if (!allValid) return;
+
+    const nome = $('#hf-nome')?.value.trim() || '';
+    const telefone = $('#hf-telefone')?.value.trim() || '';
+    const rendaNum = parseCurrencyNumber($('#hf-renda')?.value || '');
+    const rendaFmt = rendaNum.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+    const fgts = $('#hf-fgts')?.value || 'Não informado';
+    const regiao = $('#hf-regiao')?.value || 'Belo Horizonte e Região';
+    const propAtiva = window.currentHeroPropName || 'Vitrine Principal';
+
+    const parcelaMax = Math.round(rendaNum * 0.30);
+    const parcelaFmt = parcelaMax.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+    const faixa = FAIXAS_MCMV.find(f => rendaNum <= f.max) || null;
+    const enquadramentoTexto = faixa
+      ? `${faixa.nome} (${faixa.teto})`
+      : 'Financiamento SBPE / Direto com Construtora (entrada facilitada)';
+
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalHtml = submitBtn ? submitBtn.innerHTML : 'Ver minha simulação grátis';
+
+    try {
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Calculando e registrando...';
+      }
+
+      const customMetaAnswers = [
+        { name: 'Renda Familiar Bruta', values: [rendaFmt] },
+        { name: 'Possui FGTS?', values: [fgts] },
+        { name: 'Região de Interesse', values: [regiao] },
+        { name: 'Pré-análise Simulador', values: [`${enquadramentoTexto} | Parcela est. até ${parcelaFmt}`] },
+        { name: 'Imóvel em Destaque na Tela', values: [propAtiva] }
+      ];
+
+      const resumoMensagem = `Simulação Topo do Site — Renda: ${rendaFmt} | FGTS: ${fgts} | Região: ${regiao} | Enquadramento: ${enquadramentoTexto}`;
+
+      if (window.SupabaseService && typeof window.SupabaseService.submitContactForm === 'function') {
+        await window.SupabaseService.submitContactForm({
+          nome,
+          telefone,
+          email: '',
+          atendimento: 'WhatsApp',
+          horario: 'O quanto antes',
+          mensagem: resumoMensagem,
+          origin: 'Site Elos - Simulador Topo',
+          media: 'Simulador Financiamento Hero',
+          customMetaAnswers
+        });
+      }
+
+      if (simSummaryBox) {
+        let html = `Parcela máxima aproximada: <strong>${parcelaFmt}/mês</strong> (até 30% da renda).<br>`;
+        html += faixa
+          ? `Pela renda informada, seu perfil se enquadra no <strong>${faixa.nome}</strong>, para ${faixa.teto}.`
+          : `Seu perfil atende linhas <strong>SBPE e condições especiais na planta</strong> com entrada parcelada.`;
+        if (fgts.toLowerCase() === 'sim') {
+          html += `<br>Com saldo de <strong>FGTS</strong>, é possível abater ou até zerar a entrada à vista.`;
+        }
+        simSummaryBox.innerHTML = html;
+      }
+
+      if (simWaBtn) {
+        const waMsg = `Olá, Elos! Sou ${nome}. Acabei de simular no site (renda de ${rendaFmt}, FGTS: ${fgts}, região: ${regiao}) e quero receber opções de apartamentos sem entrada ou com sinal baixo.`;
+        simWaBtn.href = `https://wa.me/5531992497076?text=${encodeURIComponent(waMsg)}`;
+      }
+
+      if (fieldsWrap) fieldsWrap.style.display = 'none';
+      if (resultWrap) resultWrap.classList.add('is-visible');
+    } catch (err) {
+      console.error('Erro ao registrar simulação no CRM ELOS:', err);
+      alert('Não conseguimos concluir o envio automático agora. Por favor, tente novamente ou chame nossa equipe diretamente pelo botão de WhatsApp.');
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalHtml;
+      }
+    }
+  });
+
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      if (resultWrap) resultWrap.classList.remove('is-visible');
+      if (fieldsWrap) fieldsWrap.style.display = '';
+      if (rendaInput) {
+        rendaInput.value = '';
+        rendaInput.focus();
+      }
+    });
+  }
+})();
 
 
 /* --------------------------------------- Parallax (mouse e scroll) ------- */
@@ -438,13 +685,14 @@ window.initHeroSlider();
       return;
     }
 
-    const duration = 1700;
+    const duration = 950;
     const start = performance.now();
 
     function frame(now) {
       const p = Math.min((now - start) / duration, 1);
       const eased = 1 - Math.pow(1 - p, 4);
-      el.textContent = prefix + format(target * eased, decimals) + suffix;
+      const current = p < 1 ? target * (0.25 + 0.75 * eased) : target;
+      el.textContent = prefix + format(current, decimals) + suffix;
       if (p < 1) requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
@@ -1058,10 +1306,16 @@ $$('.fav-btn').forEach(btn => {
   const modalPrevBtn = $('#pModalPrevImg');
   const modalNextBtn = $('#pModalNextImg');
 
+  window.openEnterpriseById = function(id) {
+    if (!id || !allEnterprises.length) return;
+    const found = allEnterprises.find(p => p.id === id || p.id.toLowerCase() === String(id).toLowerCase());
+    if (found) openModal(found);
+  };
+
   function openModal(item, updateUrl = true) {
     if (!modal) return;
     activePropertyId = item.id;
-    currentModalPhotos = item.photos && item.photos.length > 0 ? item.photos : ['assets/img/logo-elos-header.png'];
+    currentModalPhotos = item.photos && item.photos.length > 0 ? item.photos : ['assets/img/brand/elos-imoveis-vertical-colorido.png'];
     currentPhotoIndex = 0;
 
     // Atualiza a URL no navegador para permitir compartilhamento direto da rota do imóvel
@@ -1160,7 +1414,7 @@ $$('.fav-btn').forEach(btn => {
     relatedList.forEach(relItem => {
       const card = document.createElement('article');
       card.className = 'property-card';
-      const cover = (relItem.photos && relItem.photos[0]) || 'assets/img/logo-elos-header.png';
+      const cover = (relItem.photos && relItem.photos[0]) || 'assets/img/brand/elos-imoveis-vertical-colorido.png';
 
       card.innerHTML = `
         <div class="property-card-media">
@@ -1480,81 +1734,53 @@ $$('.fav-btn').forEach(btn => {
   }
 
   /**
-   * Atualiza os slides do Hero do topo com os 3 imóveis customizados do CRM (ou fallback do catálogo)
+   * Atualiza os slides do Hero Híbrido (fundo fotográfico + Card Vitrine sincronizado)
+   * preservando o H1 estratégico e o formulário conectado ao CRM.
    */
   function updateHeroSlides(list, heroCustom = []) {
     const heroSlides = $('#heroSlides');
     if (!heroSlides) return;
 
     if (heroCustom && heroCustom.length > 0) {
-      heroSlides.innerHTML = heroCustom.map((item, index) => {
-        const activeClass = index === 0 ? 'is-active' : '';
-        const ariaHidden = index === 0 ? 'false' : 'true';
-
-        const bgImg = item.bg_image_url || 'assets/img/logo-elos-header.png';
+      const mappedItems = heroCustom.map((item) => {
+        const bgImg = item.bg_image_url || 'assets/img/brand/elos-imoveis-vertical-colorido.png';
         const cardTop = item.card_image_top || bgImg;
-        const cardBottom = item.card_image_bottom || bgImg;
+        const cardBottom = item.card_image_bottom || cardTop;
+        const badgeRaw = (item.badge_text || 'Em construção').replace(/^[•\s]+/, '');
+        const badgeLower = badgeRaw.toLowerCase();
+        const tagClass = badgeLower.includes('pronto')
+          ? 'tag-ready'
+          : badgeLower.includes('lança') || badgeLower.includes('lanca')
+            ? 'tag-launch'
+            : 'tag-construction';
 
-        const badgeText = item.badge_text || '• EM CONSTRUÇÃO';
-        const titleText = item.title || 'Empreendimento Elos';
-        const locationText = item.location || 'Belo Horizonte e Região - MG';
-        const pricePrefix = item.price_prefix || 'Valor a partir de';
-        const priceVal = item.price_value ? window.SupabaseService.formatCurrency(item.price_value) : 'Sob consulta';
-        const financingTag = item.financing_badge || 'Financiamento Facilitado';
-        const bullet1 = item.bullet_1 || '';
-        const bullet2 = item.bullet_2 || '';
-        const viewUrl = item.button_view_url || '#';
-        const contactUrl = item.button_contact_url || '#contato';
-
-        // Tenta encontrar o imóvel correspondente no catálogo para abrir o modal caso clique
         const matchingProp = item.enterprise_id ? list.find(p => p.id === item.enterprise_id) : null;
         const propId = matchingProp ? matchingProp.id : '';
 
-        return `
-          <article class="hero-slide ${activeClass}" aria-hidden="${ariaHidden}">
-            <div class="hero-slide-bg" style="background-image:url('${bgImg}')"></div>
-            <div class="hero-overlay"></div>
-            <div class="hero-glow" aria-hidden="true"></div>
-            <div class="container hero-content">
-              <div class="hero-highlight">
-                <span class="tag tag-construction"><i class="tag-dot"></i>${badgeText}</span>
-                <h2 class="hero-title">${titleText}</h2>
-                <p class="hero-location"><svg class="icon icon-xs" aria-hidden="true"><use href="#i-pin"/></svg> ${locationText}</p>
-                <div class="hero-price-row">
-                  <div class="hero-price"><span class="label">${pricePrefix}</span><strong>${priceVal}</strong></div>
-                  <div class="hero-price"><span class="label">Financiamento</span><strong>${financingTag}</strong></div>
-                </div>
-                <ul class="hero-badges">
-                  ${bullet1 ? `<li>${bullet1}</li>` : ''}
-                  ${bullet2 ? `<li>${bullet2}</li>` : ''}
-                </ul>
-                <div class="hero-actions">
-                  ${propId ? `<button type="button" class="btn btn-primary btn-hero-detail" data-id="${propId}">Ver empreendimento <svg class="icon icon-xs btn-arrow" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>` : `<a href="${viewUrl}" class="btn btn-primary">Ver empreendimento <svg class="icon icon-xs btn-arrow" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>`}
-                  <a href="${contactUrl}" class="btn btn-ghost">Falar com corretor</a>
-                </div>
-              </div>
-              <div class="hero-thumbs" data-parallax="18">
-                <img src="${cardTop}" alt="${titleText}" loading="eager" decoding="async" ${propId ? `data-id="${propId}"` : ''}>
-                <img src="${cardBottom}" alt="${titleText}" loading="eager" decoding="async" ${propId ? `data-id="${propId}"` : ''}>
-              </div>
-            </div>
-          </article>
-        `;
-      }).join('');
-
-      // Eventos dos botões e imagens do Hero
-      $$('.btn-hero-detail, .hero-thumbs img[data-id]', heroSlides).forEach(elem => {
-        elem.style.cursor = 'pointer';
-        elem.addEventListener('click', () => {
-          const slide = elem.closest('.hero-slide');
-          const btn = slide ? slide.querySelector('.btn-hero-detail') : null;
-          const id = btn ? btn.dataset.id : elem.dataset.id;
-          const item = allEnterprises.find(p => p.id === id);
-          if (item) openModal(item);
-        });
+        return {
+          bg: bgImg,
+          id: propId,
+          tagClass,
+          tagText: badgeRaw,
+          title: item.title || 'Empreendimento Elos',
+          location: item.location || 'Belo Horizonte e Região - MG',
+          priceLabel: item.price_prefix || 'Valor a partir de',
+          price: item.price_value ? window.SupabaseService.formatCurrency(item.price_value) : 'Sob consulta',
+          thumb1: cardTop,
+          thumb2: cardBottom,
+          url: item.button_view_url || '#empreendimentos'
+        };
       });
 
-      // Reinicializa a navegação, setas (próximo/anterior) e dots do slider
+      window.heroFeaturedItems = mappedItems;
+      heroSlides.innerHTML = mappedItems.map((m, idx) => `
+        <article class="hero-slide ${idx === 0 ? 'is-active' : ''}" aria-hidden="${idx === 0 ? 'false' : 'true'}">
+          <div class="hero-slide-bg" style="background-image:url('${m.bg}')"></div>
+          <div class="hero-overlay"></div>
+          <div class="hero-glow" aria-hidden="true"></div>
+        </article>
+      `).join('');
+
       if (typeof window.initHeroSlider === 'function') {
         window.initHeroSlider();
       }
@@ -1578,61 +1804,35 @@ $$('.fav-btn').forEach(btn => {
 
     if (featured.length === 0) return;
 
-    heroSlides.innerHTML = featured.map((item, index) => {
-      const activeClass = index === 0 ? 'is-active' : '';
-      const ariaHidden = index === 0 ? 'false' : 'true';
+    const mappedFeatured = featured.map((item) => {
       const bgPhoto = item.photos[0] || item.mainPhoto;
-      const cardTopPhoto = item.photos[1] || item.photos[0] || item.mainPhoto;
-      const cardBottomPhoto = item.photos[2] || item.photos[1] || item.photos[0] || item.mainPhoto;
+      const thumb1 = item.mainPhoto || item.photos[0];
+      const thumb2 = item.photos[1] || item.photos[0] || item.mainPhoto;
 
-      const bedText = item.bedrooms > 0 ? `${item.bedrooms} quartos com opções exclusivas` : 'Opções de 2 e 3 quartos';
-      const locText = `${item.propertyType || 'Apartamento'} em excelente localização`;
-
-      return `
-        <article class="hero-slide ${activeClass}" aria-hidden="${ariaHidden}">
-          <div class="hero-slide-bg" style="background-image:url('${bgPhoto}')"></div>
-          <div class="hero-overlay"></div>
-          <div class="hero-glow" aria-hidden="true"></div>
-          <div class="container hero-content">
-            <div class="hero-highlight">
-              <span class="tag ${item.statusTag.class}"><i class="tag-dot"></i>${item.statusTag.text}</span>
-              <h2 class="hero-title">${item.name}</h2>
-              <p class="hero-location"><svg class="icon icon-xs" aria-hidden="true"><use href="#i-pin"/></svg> ${item.region}</p>
-              <div class="hero-price-row">
-                <div class="hero-price"><span class="label">Valor a partir de</span><strong>${item.priceFormatted}</strong></div>
-                <div class="hero-price"><span class="label">Financiamento</span><strong>Facilitado</strong></div>
-              </div>
-              <ul class="hero-badges">
-                <li>${bedText}</li>
-                <li>${locText}</li>
-              </ul>
-              <div class="hero-actions">
-                <button type="button" class="btn btn-primary btn-hero-detail" data-id="${item.id}">Ver empreendimento <svg class="icon icon-xs btn-arrow" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
-                <a href="#contato" class="btn btn-ghost">Falar com corretor</a>
-              </div>
-            </div>
-            <div class="hero-thumbs" data-parallax="18">
-              <img src="${cardTopPhoto}" alt="${item.name}" loading="eager" decoding="async">
-              <img src="${cardBottomPhoto}" alt="${item.name}" loading="eager" decoding="async">
-            </div>
-          </div>
-        </article>
-      `;
-    }).join('');
-
-    // Eventos dos botões e imagens do Hero
-    $$('.btn-hero-detail, .hero-thumbs img', heroSlides).forEach(elem => {
-      elem.style.cursor = 'pointer';
-      elem.addEventListener('click', () => {
-        const slide = elem.closest('.hero-slide');
-        const btn = slide ? slide.querySelector('.btn-hero-detail') : null;
-        const id = btn ? btn.dataset.id : elem.dataset.id;
-        const item = allEnterprises.find(p => p.id === id);
-        if (item) openModal(item);
-      });
+      return {
+        bg: bgPhoto,
+        id: item.id,
+        tagClass: item.statusTag.class,
+        tagText: item.statusTag.text,
+        title: item.name,
+        location: item.region || 'Belo Horizonte e Região - MG',
+        priceLabel: 'Valor a partir de',
+        price: item.priceFormatted,
+        thumb1,
+        thumb2,
+        url: '#empreendimentos'
+      };
     });
 
-    // Reinicializa a navegação, setas (próximo/anterior) e dots do slider
+    window.heroFeaturedItems = mappedFeatured;
+    heroSlides.innerHTML = mappedFeatured.map((m, idx) => `
+      <article class="hero-slide ${idx === 0 ? 'is-active' : ''}" aria-hidden="${idx === 0 ? 'false' : 'true'}">
+        <div class="hero-slide-bg" style="background-image:url('${m.bg}')"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-glow" aria-hidden="true"></div>
+      </article>
+    `).join('');
+
     if (typeof window.initHeroSlider === 'function') {
       window.initHeroSlider();
     }
@@ -1693,6 +1893,11 @@ $$('.fav-btn').forEach(btn => {
 
       const activeChips = $$('.chip.is-active', targetForm).map(c => c.dataset.chip);
 
+      // Ao aplicar filtro, muda para a aba "todos" para não esconder resultados de outro status
+      if (typeof window.activateEnterpriseTab === 'function' && statusVal === 'todos') {
+        window.activateEnterpriseTab('todos');
+      }
+
       const filtered = allEnterprises.filter(item => {
         if (statusVal !== 'todos' && item.statusTab !== statusVal) return false;
         if (tipo !== 'Todos os tipos' && item.propertyType.toLowerCase() !== tipo.toLowerCase()) return false;
@@ -1748,6 +1953,21 @@ $$('.fav-btn').forEach(btn => {
         applyFilter(mobileForm);
       });
     }
+
+    // Atalhos rápidos de filtro por cidade (rodapé e seção Onde Atuamos)
+    $$('[data-filter-city]').forEach(link => {
+      link.addEventListener('click', (e) => {
+        const city = link.dataset.filterCity;
+        const selectCity = $('#f-cidade');
+        if (city && selectCity && desktopForm) {
+          e.preventDefault();
+          desktopForm.reset();
+          $$('.chip.is-active', desktopForm).forEach(c => c.classList.remove('is-active'));
+          selectCity.value = city;
+          applyFilter(desktopForm);
+        }
+      });
+    });
   }
 
   /* Pré-carrega SÓ as capas dos primeiros imóveis.

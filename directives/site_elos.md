@@ -521,3 +521,22 @@ não há estado "não salvo" pendente). Servidor de dev pode estar rodando em
 background (`npm run dev`, porta 3000) — se a sessão for encerrada, é só rodar
 de novo amanhã. Nenhuma pendência bloqueante; retomar pela lista de "Próximos
 passos" acima quando o cliente voltar.
+
+## Atualização Oficial de Identidade Visual, Hero Híbrido CRM & SEO Google (2026-11-30)
+
+- **Kit Oficial da Marca (`ELOS-IMOVEIS-kit`) aplicado em `assets/img/brand/`**:
+  - Logos horizontais vetoriais `.svg` (`elos-imoveis-horizontal-negativo.svg` sobre o topo escuro e no rodapé; `elos-imoveis-horizontal-colorido.svg` no header rolado claro). Ambos compartilham o mesmo `viewBox="0 0 539.13 150.00"` e fazem crossfade apenas com `transform` e `opacity`.
+  - Paleta oficial atualizada em `:root` (`Azul Noite #0E2A47`, `Azul Elos #1A8AD4`, `Grafite #4A5B70`) e tipografia de títulos em `Outfit`.
+  - Mascotes oficiais usados pontualmente: `elo-credito-aprovado.png` nas telas de sucesso/resultado das simulações e `eli-chaves-na-mao.png` no card de apoio da seção de Perguntas Frequentes.
+- **Hero Híbrido (`index.html` + `js/main.js`)**:
+  - Preserva o carrossel fotográfico de fundo dos imóveis do Supabase (`#heroSlides`) + novo **Card Vitrine Sincronizado (`#heroPropertyShowcase`)** à esquerda (com miniaturas, status, valor e abertura direta do modal do imóvel).
+  - À esquerda no topo: `<h1>` visível estratégico para o Google (*"Apartamento sem entrada ou com sinal baixo em BH e Região"*) + chips de condições.
+  - À direita na primeira dobra: **Formulário de Simulação Gratuita (`#heroLeadForm`)** integrado direto ao CRM Prospecta da ELOS (`SupabaseService.submitContactForm` -> `prospecta_leads` coluna *Novo Lead* + roleta `distribute_new_lead`), exibindo imediatamente a prévia das faixas Minha Casa Minha Vida 2026.
+- **Malha de SEO Local & Guias (`execution/build_seo_pages.py` + `js/seo-page.js`)**:
+  - Unificadas 15 páginas satélites de SEO (*Sem Entrada em BH*, *Entrada Parcelada*, *MCMV 2026*, *Construtoras*, *FAQ*, *5 cidades da RMBH* e *4 guias de blog*) com o mesmo `css/style.css`, WhatsApp oficial `(31) 99249-7076`, dados corporativos oficiais (`ELOS ASSESSORIA IMOBILIÁRIA`, CNPJ `58.923.318/0001-24`, endereço único `Rua Pedra Bonita, 703 - Prado`) e simulador lateral conectado ao CRM.
+  - Gerados `sitemap.xml` e `robots.txt` na raiz.
+- **Refinamentos Fase 2 — Menu Único & Animações Google-First (2026-12-02)**:
+  - **Menu único em todas as 17 páginas**: `Home · Imóveis · Sem Entrada · Minha Casa Minha Vida · Guias · Quem Somos · Contato` + botão `Simular Grátis` (`breakpoint` mobile em `1180px` sincronizado entre `css/style.css` e `js/main.js`). `Trabalhe Conosco` presente no rodapé de todas as páginas.
+  - **Renderização Google-First (`[data-reveal]`)**: todo conteúdo já nasce com `opacity: 1` no HTML/CSS (inclusive números reais `250+`, `+2 anos`, `5/5` em `.section-stats`), sem `opacity: 0` nem `filter: blur()`. Nenhum `.section-head` ou título usa `data-reveal`, eliminando sobreposição/fantasma na rolagem e espaços em branco entre seções (`style.css?v=45`, `main.js?v=25`).
+
+

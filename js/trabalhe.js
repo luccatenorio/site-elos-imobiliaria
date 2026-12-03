@@ -69,6 +69,7 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
   const toggle = $('#mobileToggle');
   const nav = $('#mainNav');
   const scrim = $('#navScrim');
+  const header = $('#siteHeader');
   if (!toggle || !nav) return;
 
   function setOpen(open) {
@@ -76,6 +77,8 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
     toggle.setAttribute('aria-expanded', String(open));
     toggle.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
     document.body.classList.toggle('modal-open', open);
+    document.body.classList.toggle('nav-open', open);
+    if (header) header.classList.toggle('has-open-nav', open);
 
     if (scrim) {
       if (open) {
@@ -99,15 +102,6 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
 
 /* -------------------------------------------------- Reveal ao rolar ------ */
 (() => {
-  $$('[data-reveal-stagger]').forEach(group => {
-    const step = parseInt(group.dataset.revealStagger, 10) || 80;
-    $$('[data-reveal]', group).forEach((el, i) => {
-      if (!el.style.getPropertyValue('--reveal-delay')) {
-        el.style.setProperty('--reveal-delay', `${i * step}ms`);
-      }
-    });
-  });
-
   const targets = $$('[data-reveal]');
   if (!targets.length) return;
 
@@ -116,15 +110,42 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
     return;
   }
 
+  $$('[data-reveal-stagger]').forEach(group => {
+    const step = Math.min(parseInt(group.dataset.revealStagger, 10) || 45, 55);
+    $$('[data-reveal]', group).forEach((el, i) => {
+      if (!el.style.getPropertyValue('--reveal-delay')) {
+        el.style.setProperty('--reveal-delay', `${Math.min(i * step, 180)}ms`);
+      }
+    });
+  });
+
+  const reveal = (el) => {
+    el.classList.add('is-visible');
+    window.setTimeout(() => el.classList.remove('reveal-pending'), 520);
+  };
+
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (!entry.isIntersecting) return;
-      entry.target.classList.add('is-visible');
+      reveal(entry.target);
       observer.unobserve(entry.target);
     });
-  }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+  }, { threshold: 0.01, rootMargin: '0px 0px 80px 0px' });
 
-  targets.forEach(el => observer.observe(el));
+  const vh = window.innerHeight || 800;
+  targets.forEach(el => {
+    if (el.matches('.section-head, h1, h2, h3, .eyebrow, .eyebrow-line')) {
+      el.classList.add('is-visible');
+      return;
+    }
+    const rect = el.getBoundingClientRect();
+    if (rect.top <= vh * 0.95) {
+      el.classList.add('is-visible');
+      return;
+    }
+    el.classList.add('reveal-pending');
+    observer.observe(el);
+  });
 })();
 
 

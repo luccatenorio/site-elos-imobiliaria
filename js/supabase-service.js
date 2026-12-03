@@ -147,7 +147,7 @@ async function fetchSupabaseEnterprises() {
 
       // Imagem padrão caso não haja fotos no CRM
       if (!photos || photos.length === 0) {
-        photos = ['assets/img/logo-elos-header.png'];
+        photos = ['assets/img/brand/elos-imoveis-vertical-colorido.png'];
       }
 
       const statusTab = mapStatusToTab(item.status, item.name, item.construction_status);
@@ -187,7 +187,7 @@ async function fetchSupabaseEnterprises() {
 }
 
 /**
- * Envia o formulário de contato do site diretamente para o CRM Prospecta
+ * Envia o formulário de contato ou simulador do site diretamente para o CRM Prospecta
  * da Organização ELOS (6c32f14b-3c60-41c1-8a31-ea943a715ba8).
  * 
  * Insere na coluna 'Novo Lead', formata as perguntas/respostas para a aba
@@ -203,50 +203,53 @@ async function submitContactForm(formData) {
   const authKey = SUPABASE_CONFIG.serviceKey || SUPABASE_CONFIG.anonKey;
 
   const metaAnswers = customMetaAnswers || [
-    { name: 'Como quer ser atendido?', values: [atendimento || 'Não informado'] },
-    { name: 'Horário de atendimento', values: [horario || 'Não informado'] },
+    { name: 'Como quer ser atendido?', values: [atendimento || 'WhatsApp'] },
+    { name: 'Horário de atendimento', values: [horario || 'Comercial'] },
     { name: 'Conte o que você procura', values: [mensagem || 'Não informado'] }
   ];
 
-  // 1. Tentar executar via RPC submit_website_lead
-  try {
-    const rpcEndpoint = `${SUPABASE_CONFIG.url}/rest/v1/rpc/submit_website_lead`;
-    const rpcResponse = await fetch(rpcEndpoint, {
-      method: 'POST',
-      headers: {
-        'apikey': authKey,
-        'Authorization': `Bearer ${authKey}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        p_nome: nome,
-        p_telefone: telefone,
-        p_email: email,
-        p_atendimento: atendimento || null,
-        p_horario: horario || null,
-        p_mensagem: mensagem || null,
-        p_origin: origin
-      })
-    });
+  // Se não houver customMetaAnswers, tenta primeiro via RPC submit_website_lead
+  if (!customMetaAnswers) {
+    try {
+      const rpcEndpoint = `${SUPABASE_CONFIG.url}/rest/v1/rpc/submit_website_lead`;
+      const rpcResponse = await fetch(rpcEndpoint, {
+        method: 'POST',
+        headers: {
+          'apikey': authKey,
+          'Authorization': `Bearer ${authKey}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          p_nome: nome,
+          p_telefone: telefone,
+          p_email: email || '',
+          p_atendimento: atendimento || 'WhatsApp',
+          p_horario: horario || null,
+          p_mensagem: mensagem || null,
+          p_origin: origin
+        })
+      });
 
-    if (rpcResponse.ok) {
-      const resData = await rpcResponse.json();
-      return { success: true, data: resData };
+      if (rpcResponse.ok) {
+        const resData = await rpcResponse.json();
+        return { success: true, data: resData };
+      }
+    } catch (e) {
+      console.warn('RPC submit_website_lead indisponível, executando via API REST de leads...', e);
     }
-  } catch (e) {
-    console.warn('RPC submit_website_lead indisponível, executando via API REST de leads...', e);
   }
 
-  // 2. Processamento via API REST direta do Supabase
+  // Processamento via API REST direta do Supabase (preserva customMetaAnswers completos + media customizada)
   try {
     const stageId = '1ab79b9c-5f15-406f-b6c1-dd269a0d2378'; // Estágio 'Novo Lead' da Org ELOS
+    const cleanEmail = (email || '').trim().toLowerCase();
 
     const leadPayload = {
       organization_id: SUPABASE_CONFIG.orgId,
       stage_id: stageId,
       full_name: (nome || '').trim(),
       phone: (telefone || '').trim(),
-      email: (email || '').trim().toLowerCase(),
+      email: cleanEmail || null,
       origin: origin,
       media: media,
       entry_method: 'site_form',
@@ -275,8 +278,23 @@ async function submitContactForm(formData) {
     const insertedLeads = await insertRes.json();
     const newLead = insertedLeads[0];
 
-    // Aciona a roleta de distribuição dos corretores
+    // Registra histórico de criação do lead (auditável no timeline do CRM)
     if (newLead && newLead.id) {
+      fetch(`${SUPABASE_CONFIG.url}/rest/v1/prospecta_lead_events`, {
+        method: 'POST',
+        headers: {
+          'apikey': authKey,
+          'Authorization': `Bearer ${authKey}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          lead_id: newLead.id,
+          type: 'created',
+          payload: { method: 'site_form', origin: origin, media: media }
+        })
+      }).catch(() => {});
+
+      // Aciona a roleta de distribuição dos corretores
       fetch(`${SUPABASE_CONFIG.url}/rest/v1/rpc/distribute_new_lead`, {
         method: 'POST',
         headers: {
@@ -290,6 +308,31 @@ async function submitContactForm(formData) {
 
     return { success: true, data: newLead };
   } catch (err) {
+    // Último fallback via RPC caso REST tenha falhado e customMetaAnswers estava ativo
+    if (customMetaAnswers) {
+      try {
+        const rpcFallback = await fetch(`${SUPABASE_CONFIG.url}/rest/v1/rpc/submit_website_lead`, {
+          method: 'POST',
+          headers: {
+            'apikey': authKey,
+            'Authorization': `Bearer ${authKey}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            p_nome: nome,
+            p_telefone: telefone,
+            p_email: email || '',
+            p_atendimento: atendimento || 'WhatsApp',
+            p_horario: horario || 'O quanto antes',
+            p_mensagem: mensagem || customMetaAnswers.map(a => `${a.name}: ${(a.values || []).join(', ')}`).join(' | '),
+            p_origin: origin
+          })
+        });
+        if (rpcFallback.ok) {
+          return { success: true, data: await rpcFallback.json() };
+        }
+      } catch (_) {}
+    }
     console.error('Falha ao registrar lead no CRM ELOS:', err);
     throw err;
   }
