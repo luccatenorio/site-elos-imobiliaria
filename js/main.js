@@ -1643,15 +1643,16 @@ $$('.fav-btn').forEach(btn => {
       return;
     }
 
-    // Pré-carrega fotos principais dos imóveis exibidos para carregamento instantâneo
-    list.forEach(item => {
-      if (item.mainPhoto && typeof item.mainPhoto === 'string' && item.mainPhoto.startsWith('http')) {
-        const img = new Image();
-        img.src = item.mainPhoto;
-      }
-    });
+    // Conta índice dentro de cada aba para dar prioridade máxima APENAS aos primeiros cards visíveis!
+    // Isso evita que 75+ fotos fora da tela disputem banda com os 4 cards da primeira dobra.
+    const tabCounters = { construcao: 0, lancamento: 0, prontos: 0 };
 
     track.innerHTML = list.map(item => {
+      const tabIdx = tabCounters[item.statusTab] || 0;
+      tabCounters[item.statusTab] = tabIdx + 1;
+      const isVisibleFold = tabIdx < 6;
+      const isTopPriority = item.statusTab === 'construcao' && tabIdx < 4;
+
       const bedText = item.bedrooms > 0 ? `${item.bedrooms} quarto${item.bedrooms > 1 ? 's' : ''}` : '2 a 3 quartos';
       const bathText = item.bathrooms > 0 ? `${item.bathrooms} banho${item.bathrooms > 1 ? 's' : ''}` : '1 a 2 banhos';
       const areaText = item.areaUseful ? `${item.areaUseful} m²` : 'Sob consulta';
@@ -1664,7 +1665,7 @@ $$('.fav-btn').forEach(btn => {
             <button type="button" class="fav-btn" aria-label="Salvar ${item.name} nos favoritos" aria-pressed="false">
               <svg class="icon icon-sm" aria-hidden="true"><use href="#i-heart"/></svg>
             </button>
-            <img src="${item.mainPhoto}" alt="${item.name}" loading="eager" decoding="async">
+            <img src="${item.mainPhoto}" alt="${item.name}" loading="${isVisibleFold ? 'eager' : 'lazy'}" fetchpriority="${isTopPriority ? 'high' : 'auto'}" decoding="async">
             <span class="media-scrim" aria-hidden="true"></span>
           </div>
           <div class="property-card-body">
@@ -2001,22 +2002,46 @@ $$('.fav-btn').forEach(btn => {
    */
   async function init() {
     if (window.SupabaseService && typeof window.SupabaseService.fetchSupabaseEnterprises === 'function') {
-      const data = await window.SupabaseService.fetchSupabaseEnterprises();
-      let heroCustom = [];
-      if (typeof window.SupabaseService.fetchSupabaseHeroProperties === 'function') {
-        heroCustom = await window.SupabaseService.fetchSupabaseHeroProperties();
+      let filtersBound = false;
+      const cachedData = typeof window.SupabaseService.getCachedEnterprises === 'function'
+        ? window.SupabaseService.getCachedEnterprises()
+        : null;
+      const cachedHero = typeof window.SupabaseService.getCachedHeroProperties === 'function'
+        ? (window.SupabaseService.getCachedHeroProperties() || [])
+        : [];
+
+      // 1. Renderização instantânea (0ms) se já houver cache local!
+      if (cachedData && cachedData.length > 0) {
+        allEnterprises = cachedData;
+        aggressivePreloadImages(allEnterprises);
+        renderProperties(allEnterprises);
+        updateHeroSlides(allEnterprises, cachedHero);
+        bindSearchFilters();
+        filtersBound = true;
+        checkUrlDeepLink();
       }
 
-      if (data && data.length > 0) {
-        allEnterprises = data;
-        
-        // Pré-carrega e pré-decodifica imediatamente TODAS as fotos em GPU/Cache
-        aggressivePreloadImages(allEnterprises);
+      // 2. Busca fresca em paralelo (sem cascata de await!)
+      const [data, heroCustom] = await Promise.all([
+        window.SupabaseService.fetchSupabaseEnterprises(),
+        typeof window.SupabaseService.fetchSupabaseHeroProperties === 'function'
+          ? window.SupabaseService.fetchSupabaseHeroProperties()
+          : Promise.resolve([])
+      ]);
 
-        renderProperties(allEnterprises);
-        updateHeroSlides(allEnterprises, heroCustom);
-        bindSearchFilters();
-        checkUrlDeepLink();
+      if (data && data.length > 0) {
+        const changed = !cachedData || JSON.stringify(cachedData) !== JSON.stringify(data);
+        allEnterprises = data;
+
+        if (changed) {
+          aggressivePreloadImages(allEnterprises);
+          renderProperties(allEnterprises);
+          updateHeroSlides(allEnterprises, heroCustom);
+        }
+        if (!filtersBound) {
+          bindSearchFilters();
+          checkUrlDeepLink();
+        }
       }
     }
   }

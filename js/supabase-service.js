@@ -40,11 +40,38 @@ const IMG_CDN = {
 function optimizeImage(url, largura) {
   if (!IMG_CDN.ativo) return url;
   if (typeof url !== 'string' || !url.startsWith('http')) return url;
+  // Capas pré-otimizadas em WebP (~32 KB) direto no CDN Cloudflare do Supabase: zero salto de proxy!
+  if (url.includes('/fast-covers/')) return url;
   if (url.includes('wsrv.nl')) return url;   // evita otimizar duas vezes
 
   const semProtocolo = url.replace(/^https?:\/\//, '');
   // `we` = without enlargement: nunca aumenta uma imagem pequena.
   return `${IMG_CDN.base}${encodeURIComponent(semProtocolo)}&w=${largura}&output=webp&q=82&we`;
+}
+
+const ENTERPRISES_CACHE_KEY = 'elos_fast_catalog_v5';
+const HERO_CACHE_KEY = 'elos_fast_hero_v5';
+
+function getCachedEnterprises() {
+  try {
+    const raw = localStorage.getItem(ENTERPRISES_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function getCachedHeroProperties() {
+  try {
+    const raw = localStorage.getItem(HERO_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : null;
+  } catch (_) {
+    return null;
+  }
 }
 
 /**
@@ -100,7 +127,8 @@ function getStatusTag(statusTab) {
  * Busca todos os empreendimentos da Elos Imobiliária diretamente no Supabase CRM
  */
 async function fetchSupabaseEnterprises() {
-  const endpoint = `${SUPABASE_CONFIG.url}/rest/v1/enterprises?organization_id=eq.${SUPABASE_CONFIG.orgId}&or=(exibir_no_site.is.null,exibir_no_site.eq.true)&order=updated_at.desc,created_at.desc`;
+  const cols = 'id,name,property_type,description,price,area_useful,bedrooms,bathrooms,parking_spots,region,constructor_name,photos,pdf_url,table_url,construction_status,accepts_exchange,exchange_details,status,exibir_no_site,updated_at,created_at';
+  const endpoint = `${SUPABASE_CONFIG.url}/rest/v1/enterprises?organization_id=eq.${SUPABASE_CONFIG.orgId}&select=${cols}&or=(exibir_no_site.is.null,exibir_no_site.eq.true)&order=updated_at.desc,created_at.desc`;
 
   try {
     const response = await fetch(endpoint, {
@@ -108,8 +136,7 @@ async function fetchSupabaseEnterprises() {
       headers: {
         'apikey': SUPABASE_CONFIG.anonKey,
         'Authorization': `Bearer ${SUPABASE_CONFIG.anonKey}`,
-        'Content-Type': 'application/json',
-        'Prefer': 'return=representation'
+        'Content-Type': 'application/json'
       }
     });
 
@@ -123,7 +150,7 @@ async function fetchSupabaseEnterprises() {
     const filteredData = data.filter(item => item.exibir_no_site !== false);
     
     // Normaliza os dados para consumo fácil no site
-    return filteredData.map(item => {
+    const normalized = filteredData.map(item => {
       let photos = [];
       if (Array.isArray(item.photos)) {
         photos = item.photos.filter(p => typeof p === 'string' && p.trim().length > 0);
@@ -150,6 +177,11 @@ async function fetchSupabaseEnterprises() {
         photos = ['assets/img/brand/elos-imoveis-vertical-colorido.png'];
       }
 
+      // Separa a capa ultra-leve (~32 KB WebP direto do CDN) das fotos HD da galeria/hero
+      const fastCover = photos.find(p => typeof p === 'string' && p.includes('/fast-covers/'));
+      const hdGallerySource = photos.filter(p => typeof p === 'string' && !p.includes('/fast-covers/'));
+      const galleryBase = hdGallerySource.length > 0 ? hdGallerySource : photos;
+
       const statusTab = mapStatusToTab(item.status, item.name, item.construction_status);
       const statusTag = getStatusTag(statusTab);
 
@@ -166,23 +198,28 @@ async function fetchSupabaseEnterprises() {
         parkingSpots: parseInt(item.parking_spots, 10) || 0,
         region: item.region || 'Belo Horizonte e Região - MG',
         constructorName: item.constructor_name || null,
-        // Redimensionadas: a galeria pede mais resolução que os cards.
-        photos: photos.map(p => optimizeImage(p, IMG_CDN.larguraGaleria)),
-        mainPhoto: optimizeImage(photos[0], IMG_CDN.larguraCard),
-        photosOriginais: photos,   // guardadas caso precise do arquivo cheio
+        // Galeria e Hero continuam em alta resolução (1400px), enquanto o card usa a capa ~32KB direta!
+        photos: galleryBase.map(p => optimizeImage(p, IMG_CDN.larguraGaleria)),
+        mainPhoto: fastCover || optimizeImage(galleryBase[0], IMG_CDN.larguraCard),
+        photosOriginais: galleryBase,
         pdfUrl: item.pdf_url || null,
         tableUrl: item.table_url || null,
         constructionStatus: item.construction_status || null,
         acceptsExchange: !!item.accepts_exchange,
         exchangeDetails: item.exchange_details || '',
         statusTab: statusTab,
-        statusTag: statusTag,
-        raw: item
+        statusTag: statusTag
       };
     });
+
+    try {
+      localStorage.setItem(ENTERPRISES_CACHE_KEY, JSON.stringify(normalized));
+    } catch (_) {}
+
+    return normalized;
   } catch (error) {
     console.error('Falha ao conectar com o Supabase CRM:', error);
-    return null; // Retorna null para fallback se necessário
+    return getCachedEnterprises();
   }
 }
 
@@ -359,10 +396,14 @@ async function fetchSupabaseHeroProperties() {
     }
 
     const data = await response.json();
-    return data || [];
+    const list = data || [];
+    try {
+      localStorage.setItem(HERO_CACHE_KEY, JSON.stringify(list));
+    } catch (_) {}
+    return list;
   } catch (error) {
     console.warn('Hero customizado indisponível via Supabase:', error);
-    return [];
+    return getCachedHeroProperties() || [];
   }
 }
 
@@ -370,6 +411,8 @@ async function fetchSupabaseHeroProperties() {
 window.SupabaseService = {
   fetchSupabaseEnterprises,
   fetchSupabaseHeroProperties,
+  getCachedEnterprises,
+  getCachedHeroProperties,
   submitContactForm,
   formatCurrency,
   getStatusTag
