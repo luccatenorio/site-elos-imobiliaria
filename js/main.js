@@ -2167,3 +2167,213 @@ $$('.fav-btn').forEach(btn => {
   stack.addEventListener('mouseleave', () => { restartTimer(); });
 })();
 
+
+/* ------------------- Histórias que Constroem a Elos: Scrollytelling 3D --- */
+(() => {
+  const section = document.getElementById('nossa-historia');
+  if (!section) return;
+
+  const wraps = Array.from(section.querySelectorAll('.story-card-wrap'));
+  if (!wraps.length) return;
+
+  const cards = wraps.map(w => w.querySelector('.story-card-3d'));
+  const chapterBtns = Array.from(section.querySelectorAll('.story-chapter-btn'));
+  const pillBtns = Array.from(section.querySelectorAll('.story-pill-btn'));
+  const mobileScroller = section.querySelector('.stories-mobile-scroller');
+  const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  let activeIdx = 0;
+  let rafId = 0;
+  let isNearViewport = true;
+
+  function setActiveChapter(idx) {
+    if (idx === activeIdx && wraps[idx].classList.contains('is-focused')) return;
+    activeIdx = idx;
+
+    wraps.forEach((w, i) => w.classList.toggle('is-focused', i === idx));
+
+    chapterBtns.forEach((btn, i) => {
+      const active = i === idx;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-current', active ? 'step' : 'false');
+    });
+
+    pillBtns.forEach((btn, i) => {
+      const active = i === idx;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-current', active ? 'step' : 'false');
+      if (active && mobileScroller) {
+        const targetLeft = btn.offsetLeft - (mobileScroller.clientWidth / 2) + (btn.offsetWidth / 2);
+        mobileScroller.scrollTo({
+          left: Math.max(0, targetLeft),
+          behavior: REDUCED_MOTION ? 'auto' : 'smooth'
+        });
+      }
+    });
+  }
+
+  function renderFrame() {
+    rafId = 0;
+    const vh = window.innerHeight || 800;
+    const isMobile = window.innerWidth <= 980;
+    const focalY = isMobile ? vh * 0.46 : vh * 0.50;
+
+    // Progresso global da seção para a barra dourada lateral
+    const firstRect = wraps[0].getBoundingClientRect();
+    const lastRect = wraps[wraps.length - 1].getBoundingClientRect();
+    const totalSpan = Math.max(1, (lastRect.bottom - firstRect.top) - vh * 0.35);
+    const travelled = focalY - firstRect.top;
+    const progress = Math.min(1, Math.max(0.12, travelled / totalSpan));
+    section.style.setProperty('--stories-progress', progress.toFixed(3));
+
+    let bestIdx = activeIdx;
+    let bestScore = Infinity;
+
+    wraps.forEach((wrap, i) => {
+      const card = cards[i];
+      if (!card) return;
+      const rect = wrap.getBoundingClientRect();
+
+      let t = 0;
+      if (rect.top > focalY) {
+        t = Math.min(1, (rect.top - focalY) / (vh * 0.62));
+      } else if (rect.bottom < focalY) {
+        t = -Math.min(1, (focalY - rect.bottom) / (vh * 0.58));
+      }
+
+      const distScore = Math.abs(t) + (t === 0 ? Math.abs((rect.top + rect.height * 0.35) - focalY) / (vh * 4) : 0);
+      if (distScore < bestScore) {
+        bestScore = distScore;
+        bestIdx = i;
+      }
+
+      if (REDUCED_MOTION) {
+        card.style.transform = '';
+        card.style.opacity = '1';
+        return;
+      }
+
+      const sign = t < 0 ? -1 : 1;
+      const eased = sign * Math.pow(Math.abs(t), 1.32);
+      const absE = Math.abs(eased);
+
+      const tiltX = (!isMobile && card._tiltX) ? card._tiltX : 0;
+      const tiltY = (!isMobile && card._tiltY) ? card._tiltY : 0;
+
+      const rotX = (eased * (isMobile ? 5.2 : 8.4)) + tiltX;
+      const rotY = (isMobile ? 0 : eased * -2.4) + tiltY;
+      const transZ = -(absE * (isMobile ? 46 : 104));
+      const transY = eased * (isMobile ? 14 : 26);
+      const scale = 1 - absE * (isMobile ? 0.042 : 0.064);
+      const opacity = 1 - absE * (isMobile ? 0.36 : 0.58);
+
+      card.style.transform = `translate3d(0, ${transY.toFixed(1)}px, ${transZ.toFixed(1)}px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+      card.style.opacity = opacity.toFixed(3);
+    });
+
+    setActiveChapter(bestIdx);
+  }
+
+  function requestTick() {
+    if (!isNearViewport || rafId) return;
+    rafId = window.requestAnimationFrame(renderFrame);
+  }
+
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        isNearViewport = entry.isIntersecting;
+        if (isNearViewport) requestTick();
+      });
+    }, { rootMargin: '280px 0px 280px 0px' });
+    io.observe(section);
+  }
+
+  window.addEventListener('scroll', requestTick, { passive: true });
+  window.addEventListener('resize', requestTick, { passive: true });
+
+  // Tilt 3D interativo com o cursor no Desktop
+  if (canHover && !REDUCED_MOTION) {
+    cards.forEach(card => {
+      if (!card) return;
+      card.addEventListener('mousemove', (e) => {
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / Math.max(1, r.width);
+        const py = (e.clientY - r.top) / Math.max(1, r.height);
+        card.style.setProperty('--glare-x', `${(px * 100).toFixed(1)}%`);
+        card.style.setProperty('--glare-y', `${(py * 100).toFixed(1)}%`);
+        card._tiltX = (0.5 - py) * 4.2;
+        card._tiltY = (px - 0.5) * 4.8;
+        card.classList.add('is-tilting');
+        requestTick();
+      });
+      card.addEventListener('mouseleave', () => {
+        card._tiltX = 0;
+        card._tiltY = 0;
+        card.classList.remove('is-tilting');
+        requestTick();
+      });
+    });
+  }
+
+  // Navegação direta pelos capítulos (Desktop, Mobile e botão "Próxima história")
+  function scrollToStory(index) {
+    const target = wraps[index];
+    if (!target) return;
+    setActiveChapter(index);
+    target.scrollIntoView({
+      behavior: REDUCED_MOTION ? 'auto' : 'smooth',
+      block: 'start'
+    });
+  }
+
+  chapterBtns.forEach((btn, idx) => {
+    btn.addEventListener('click', () => scrollToStory(idx));
+  });
+  pillBtns.forEach((btn, idx) => {
+    btn.addEventListener('click', () => scrollToStory(idx));
+  });
+  section.querySelectorAll('[data-story-goto]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = parseInt(btn.getAttribute('data-story-goto'), 10);
+      if (!Number.isNaN(idx)) scrollToStory(idx);
+    });
+  });
+
+  // Alternador tátil 3D para líderes com 2 fotos (Christian e Wesley)
+  section.querySelectorAll('[data-dual-toggle]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const stage = btn.closest('.story-portrait-stage');
+      if (!stage) return;
+      const layers = Array.from(stage.querySelectorAll('.story-photo-layer'));
+      if (layers.length < 2) return;
+
+      const currentIdx = layers.findIndex(l => l.classList.contains('is-current'));
+      const nextIdx = (currentIdx + 1) % layers.length;
+
+      layers.forEach((l, i) => l.classList.toggle('is-current', i === nextIdx));
+
+      const previewImg = btn.querySelector('.story-dual-thumb img');
+      const otherIdx = (nextIdx + 1) % layers.length;
+      const thumbs = [btn.getAttribute('data-thumb-0'), btn.getAttribute('data-thumb-1')];
+      if (previewImg && thumbs[otherIdx]) {
+        previewImg.src = thumbs[otherIdx];
+      }
+
+      const labelStrong = btn.querySelector('.story-float-text strong');
+      const counter = btn.querySelector('.story-dual-indicator');
+      if (labelStrong) {
+        labelStrong.textContent = nextIdx === 0 ? 'Ver 2ª foto da trajetória' : 'Voltar para a 1ª foto';
+      }
+      if (counter) {
+        counter.textContent = `${nextIdx + 1}/${layers.length}`;
+      }
+    });
+  });
+
+  // Inicializa pose inicial
+  wraps[0].classList.add('is-focused');
+  renderFrame();
+})();
+
+

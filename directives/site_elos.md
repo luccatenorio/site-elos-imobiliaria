@@ -539,4 +539,15 @@ passos" acima quando o cliente voltar.
   - **Menu único em todas as 17 páginas**: `Home · Imóveis · Sem Entrada · Minha Casa Minha Vida · Guias · Quem Somos · Contato` + botão `Simular Grátis` (`breakpoint` mobile em `1180px` sincronizado entre `css/style.css` e `js/main.js`). `Trabalhe Conosco` presente no rodapé de todas as páginas.
   - **Renderização Google-First (`[data-reveal]`)**: todo conteúdo já nasce com `opacity: 1` no HTML/CSS (inclusive números reais `250+`, `+2 anos`, `5/5` em `.section-stats`), sem `opacity: 0` nem `filter: blur()`. Nenhum `.section-head` ou título usa `data-reveal`, eliminando sobreposição/fantasma na rolagem e espaços em branco entre seções (`style.css?v=45`, `main.js?v=25`).
 
+## Seção Scrollytelling 3D — "Histórias que Constroem a Elos" (2026-12-12)
+
+- **Escopo**: Nova seção institucional `#nossa-historia` (`.section-stories`) adicionada em `index.html` (imediatamente após `#sobre`) e em `trabalhe-conosco.html` (imediatamente antes do formulário `#formulario`), contando as trajetórias reais e completas de **Christian Douglas**, **Thiago Della**, **Natália Moreira**, **Rodolfo Roldan** e **Wesley Navarro**.
+- **Pipeline determinístico de fotos (`execution/optimize_team_photos.py`)**:
+  - Padroniza os retratos em `4:5` (`880×1100`, WebP + fallback JPEG, ~28–81 KB em WebP — redução de ~97% frente aos originais DSLR de 6–8 MB) e gera avatares `160×160` (`*-thumb.webp`/`.jpg`, ~2–6 KB) em `assets/img/equipe/`.
+  - Líderes com 2 fotos (`Christian Douglas` e `Wesley Navarro`) contam com alternador tátil 3D (`[data-dual-toggle]`) flutuando em `translateZ(28px)`.
+- **Motor 3D leve (`js/main.js?v=27` e `js/trabalhe.js?v=4`, `css/style.css?v=47`)**:
+  - Mede `getBoundingClientRect()` apenas no wrapper estático `.story-card-wrap` e aplica `translate3d`/`rotateX`/`rotateY`/`scale`/`opacity` via `requestAnimationFrame` no filho `.story-card-3d` (zero jitter de feedback geométrico, `60fps`, ativado apenas quando próximo da viewport via `IntersectionObserver`).
+  - No mobile (`<= 980px`), usa `grid-template-columns: minmax(0, 1fr)` e `min-width: 0` para impedir que a faixa horizontal `.stories-mobile-scroller` alargue a coluna do CSS Grid dentro de `overflow-x: clip`.
+
+
 
