@@ -2,7 +2,7 @@
 """
 Gera e unifica as subpáginas estratégicas de SEO do pacote 'Apartamento Sem Entrada em BH e Região'
 para dentro do projeto principal 'site elos', aplicando:
-  1. Design System oficial da Elos Imóveis (css/style.css?v=44 + Outfit + logos vetoriais SVG);
+  1. Design System oficial da Elos Imóveis (css/style.css?v=48 + Outfit + logos vetoriais SVG);
   2. Header translúcido e Footer corporativo unificados;
   3. WhatsApp oficial real (31) 99249-7076 em todos os links;
   4. Simulador Lateral conectado diretamente ao CRM Prospecta da ELOS (supabase-service.js + seo-page.js);
@@ -132,7 +132,7 @@ def render_page(raw_html: str, rel_path: str) -> str:
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{p}css/style.css?v=45">
+<link rel="stylesheet" href="{p}css/style.css?v=48">
 {ld_block}
 </head>
 <body>
@@ -325,6 +325,7 @@ def render_page(raw_html: str, rel_path: str) -> str:
         <li><a href="{p}perguntas-frequentes/index.html">Perguntas frequentes</a></li>
         <li><a href="{p}blog/index.html">Blog &amp; Dicas</a></li>
         <li><a href="{p}trabalhe-conosco.html">Trabalhe Conosco</a></li>
+        <li><a href="{p}politica-de-privacidade/index.html">Política de Privacidade</a></li>
       </ul>
     </div>
 
@@ -342,9 +343,9 @@ def render_page(raw_html: str, rel_path: str) -> str:
 
     <div class="footer-col footer-col-contact">
       <h4>Atendimento</h4>
-      <p><svg class="icon icon-sm" aria-hidden="true"><use href="#i-pin"/></svg> Rua Pedra Bonita, 703 - Prado, Belo Horizonte/MG · CEP 30411-110</p>
+      <p><svg class="icon icon-sm" aria-hidden="true"><use href="#i-pin"/></svg> Rua Pedra Bonita, 703 - Prado, Belo Horizonte/MG · CEP 30411-216</p>
       <p><svg class="icon icon-sm" aria-hidden="true"><use href="#i-phone"/></svg> <a href="tel:+5531992497076">(31) 99249-7076</a></p>
-      <p><svg class="icon icon-sm" aria-hidden="true"><use href="#i-headset"/></svg> Seg. a sex., 9h às 18h · Sáb., 9h às 13h</p>
+      <p><svg class="icon icon-sm" aria-hidden="true"><use href="#i-headset"/></svg> Seg. a sex., 9h às 20h · Sáb., 9h às 15h · Dom., fechado</p>
       <p><svg class="icon icon-sm" aria-hidden="true"><use href="#i-shield"/></svg> CRECI 9272-J · CNPJ 58.923.318/0001-24</p>
     </div>
 
@@ -356,7 +357,7 @@ def render_page(raw_html: str, rel_path: str) -> str:
   <div class="footer-bottom">
     <div class="container footer-bottom-inner">
       <span>© <span id="year"></span> ELOS ASSESSORIA IMOBILIÁRIA — CRECI 9272-J · CNPJ 58.923.318/0001-24.</span>
-      <span>Todos os direitos reservados.</span>
+      <span>Todos os direitos reservados · <a href="{p}politica-de-privacidade/index.html">Política de Privacidade</a></span>
     </div>
   </div>
 </footer>

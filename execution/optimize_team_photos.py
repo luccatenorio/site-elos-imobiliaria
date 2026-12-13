@@ -34,6 +34,12 @@ SOURCES: list[dict[str, str]] = [
         "pre_crop": "0.04,0.16,0.92,0.92",
     },
     {
+        "slug": "marcos-prates",
+        "path": r"C:\Users\Christian\.gemini\antigravity\brain\f75b7e6e-84d7-484b-8c2b-608c659b0f12\.user_uploaded\media_1797140423196.png",
+        "crop_y": "0.0",
+        "thumb_crop": "0.08,0.04,0.86,0.52",
+    },
+    {
         "slug": "thiago-della",
         "path": str(DOWNLOADS / "thiago.jpeg"),
         "crop_y": "0.20",
@@ -116,8 +122,13 @@ def main() -> None:
         portrait.save(jpg_path, format="JPEG", quality=84, optimize=True, progressive=True)
 
         # Avatar 160x160 para trilho lateral e pílulas mobile
+        thumb_src = im
+        if "thumb_crop" in item:
+            l, t, r, b = [float(x) for x in item["thumb_crop"].split(",")]
+            tw, th = im.size
+            thumb_src = im.crop((int(tw * l), int(th * t), int(tw * r), int(th * b)))
         thumb = ImageOps.fit(
-            im,
+            thumb_src,
             (160, 160),
             method=Image.Resampling.LANCZOS,
             centering=(0.5, crop_y),

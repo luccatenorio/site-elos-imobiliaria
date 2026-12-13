@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=47">
+<link rel="stylesheet" href="css/style.css?v=48">
 </head>
 <body>
 
@@ -37,6 +37,7 @@
   <symbol id="i-award" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></g></symbol>
   <symbol id="i-list" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></g></symbol>
   <symbol id="i-trending" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></g></symbol>
+  <symbol id="i-headset" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="2" y="13" width="4" height="7" rx="1"/><rect x="18" y="13" width="4" height="7" rx="1"/><path d="M20 20a4 4 0 0 1-4 4h-2"/></g></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
 </svg>
 
@@ -125,6 +126,7 @@
   <div class="container stories-container">
     <div class="stories-layout">
 
+      <!-- Coluna Esquerda Sticky: Cabeçalho + Trilho Arquitetônico 01-06 -->
       <aside class="stories-rail" aria-label="Lideranças e trajetórias da Elos Imóveis">
         <div class="stories-head">
           <p class="eyebrow-gold">Trajetórias Reais na Elos</p>
@@ -148,7 +150,7 @@
                 </span>
                 <span class="story-chapter-meta">
                   <strong>Christian Douglas</strong>
-                  <span>Fundador &amp; Diretor · Desde 2021</span>
+                  <span>Sócio-Fundador &amp; Diretor</span>
                 </span>
               </button>
             </li>
@@ -157,13 +159,13 @@
                 <span class="story-chapter-num">02</span>
                 <span class="story-chapter-avatar">
                   <picture>
-                    <source srcset="assets/img/equipe/thiago-della-thumb.webp" type="image/webp">
-                    <img src="assets/img/equipe/thiago-della-thumb.jpg" alt="" width="160" height="160" loading="lazy" decoding="async">
+                    <source srcset="assets/img/equipe/marcos-prates-thumb.webp" type="image/webp">
+                    <img src="assets/img/equipe/marcos-prates-thumb.jpg" alt="" width="160" height="160" loading="lazy" decoding="async">
                   </picture>
                 </span>
                 <span class="story-chapter-meta">
-                  <strong>Thiago Della</strong>
-                  <span>Sócio &amp; Gestor Comercial</span>
+                  <strong>Marcos Prates</strong>
+                  <span>Sócio-Fundador &amp; Diretor</span>
                 </span>
               </button>
             </li>
@@ -178,13 +180,28 @@
                 </span>
                 <span class="story-chapter-meta">
                   <strong>Natália Moreira</strong>
-                  <span>Sócia &amp; Especialista Imobiliária</span>
+                  <span>Coordenadora</span>
                 </span>
               </button>
             </li>
             <li>
               <button type="button" class="story-chapter-btn" aria-current="false">
                 <span class="story-chapter-num">04</span>
+                <span class="story-chapter-avatar">
+                  <picture>
+                    <source srcset="assets/img/equipe/thiago-della-thumb.webp" type="image/webp">
+                    <img src="assets/img/equipe/thiago-della-thumb.jpg" alt="" width="160" height="160" loading="lazy" decoding="async">
+                  </picture>
+                </span>
+                <span class="story-chapter-meta">
+                  <strong>Thiago Della</strong>
+                  <span>Gerente Comercial</span>
+                </span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="story-chapter-btn" aria-current="false">
+                <span class="story-chapter-num">05</span>
                 <span class="story-chapter-avatar">
                   <picture>
                     <source srcset="assets/img/equipe/rodolfo-roldan-thumb.webp" type="image/webp">
@@ -199,7 +216,7 @@
             </li>
             <li>
               <button type="button" class="story-chapter-btn" aria-current="false">
-                <span class="story-chapter-num">05</span>
+                <span class="story-chapter-num">06</span>
                 <span class="story-chapter-avatar">
                   <picture>
                     <source srcset="assets/img/equipe/wesley-1-thumb.webp" type="image/webp">
@@ -224,6 +241,7 @@
         </div>
       </aside>
 
+      <!-- Barra Sticky Horizontal Mobile (<= 980px) -->
       <nav class="stories-mobile-bar" aria-label="Navegar entre histórias">
         <div class="stories-mobile-scroller">
           <button type="button" class="story-pill-btn is-active" aria-current="step">
@@ -231,12 +249,16 @@
             <span>Christian</span>
           </button>
           <button type="button" class="story-pill-btn" aria-current="false">
-            <img src="assets/img/equipe/thiago-della-thumb.webp" alt="" width="56" height="56" loading="lazy" decoding="async">
-            <span>Thiago</span>
+            <img src="assets/img/equipe/marcos-prates-thumb.webp" alt="" width="56" height="56" loading="lazy" decoding="async">
+            <span>Marcos</span>
           </button>
           <button type="button" class="story-pill-btn" aria-current="false">
             <img src="assets/img/equipe/natalia-moreira-thumb.webp" alt="" width="56" height="56" loading="lazy" decoding="async">
             <span>Natália</span>
+          </button>
+          <button type="button" class="story-pill-btn" aria-current="false">
+            <img src="assets/img/equipe/thiago-della-thumb.webp" alt="" width="56" height="56" loading="lazy" decoding="async">
+            <span>Thiago</span>
           </button>
           <button type="button" class="story-pill-btn" aria-current="false">
             <img src="assets/img/equipe/rodolfo-roldan-thumb.webp" alt="" width="56" height="56" loading="lazy" decoding="async">
@@ -249,6 +271,7 @@
         </div>
       </nav>
 
+      <!-- Palco 3D com os 6 Capítulos -->
       <div class="stories-stage-3d">
 
         <!-- 01. CHRISTIAN DOUGLAS -->
@@ -265,7 +288,7 @@
                     <div class="story-photo-layer is-current">
                       <picture>
                         <source srcset="assets/img/equipe/christian-1.webp" type="image/webp">
-                        <img src="assets/img/equipe/christian-1.jpg" alt="Christian Douglas — Fundador e Diretor da Elos Imóveis" width="880" height="1100" loading="lazy" decoding="async">
+                        <img src="assets/img/equipe/christian-1.jpg" alt="Christian Douglas — Sócio-Fundador e Diretor da Elos Imóveis" width="880" height="1100" loading="lazy" decoding="async">
                       </picture>
                     </div>
                     <div class="story-photo-layer">
@@ -297,7 +320,7 @@
 
               <div class="story-content-col">
                 <div class="story-header-meta">
-                  <span class="story-role-tag">Fundador &amp; Diretor</span>
+                  <span class="story-role-tag">Sócio-Fundador &amp; Diretor</span>
                   <span class="story-year-tag">Fundação Elos · Março de 2025</span>
                 </div>
                 <h3 class="story-person-name">Christian Douglas</h3>
@@ -324,7 +347,7 @@
                     <span>Co-fundador ao lado de Marcos Prates</span>
                   </div>
                   <button type="button" class="story-next-btn" data-story-goto="1">
-                    Próxima história: Thiago Della
+                    Próxima história: Marcos Prates
                     <svg class="icon icon-xs" aria-hidden="true"><use href="#i-arrow-right"/></svg>
                   </button>
                 </div>
@@ -334,8 +357,8 @@
           </div>
         </article>
 
-        <!-- 02. THIAGO DELLA -->
-        <article class="story-card-wrap" id="historia-thiago">
+        <!-- 02. MARCOS PRATES -->
+        <article class="story-card-wrap" id="historia-marcos">
           <div class="story-card-3d">
             <span class="story-card-glare" aria-hidden="true"></span>
             <div class="story-card-inner">
@@ -344,11 +367,11 @@
                 <div class="story-portrait-stage">
                   <span class="story-frame-accent" aria-hidden="true"></span>
                   <div class="story-portrait-box">
-                    <span class="story-chapter-pill">Capítulo 02 · Liderança</span>
+                    <span class="story-chapter-pill">Capítulo 02 · 10 Anos de Mercado</span>
                     <div class="story-photo-layer is-current">
                       <picture>
-                        <source srcset="assets/img/equipe/thiago-della.webp" type="image/webp">
-                        <img src="assets/img/equipe/thiago-della.jpg" alt="Thiago Della — Sócio e Gestor Comercial na Elos Imobiliária" width="880" height="1100" loading="lazy" decoding="async">
+                        <source srcset="assets/img/equipe/marcos-prates.webp" type="image/webp">
+                        <img src="assets/img/equipe/marcos-prates.jpg" alt="Marcos Prates — Sócio-Fundador e Diretor da Elos Imóveis" width="880" height="1100" loading="lazy" decoding="async">
                       </picture>
                     </div>
                   </div>
@@ -358,8 +381,8 @@
                       <svg class="icon icon-sm" aria-hidden="true"><use href="#i-award"/></svg>
                     </span>
                     <span class="story-float-text">
-                      <strong>Quase 4 anos no mercado</strong>
-                      <span>De cliente em atendimento a Gestor na Elos</span>
+                      <strong>10 anos de trajetória</strong>
+                      <span>Coordenador em 6 meses, 8 anos de Direcional e fundação da Elos</span>
                     </span>
                   </div>
                 </div>
@@ -367,28 +390,33 @@
 
               <div class="story-content-col">
                 <div class="story-header-meta">
-                  <span class="story-role-tag">Sócio &amp; Gestor Comercial</span>
-                  <span class="story-year-tag">Desenvolvimento de Pessoas</span>
+                  <span class="story-role-tag">Sócio-Fundador &amp; Diretor</span>
+                  <span class="story-year-tag">10 anos de mercado imobiliário</span>
                 </div>
-                <h3 class="story-person-name">Thiago Della</h3>
-                <p class="story-headline">De cliente em uma construtora à gestão de alta performance</p>
+                <h3 class="story-person-name">Marcos Prates</h3>
+                <p class="story-headline">Eu não escolhi o mercado imobiliário. Ele me escolheu.</p>
 
                 <blockquote class="story-pullquote">
-                  <p>“Vivendo um novo desafio: não apenas construir minha própria trajetória, mas também contribuir para o crescimento de outras pessoas e da empresa.”</p>
+                  <p>“10 anos de mercado. Comecei sem saber nada. Hoje sei que o mais importante nunca foi o imóvel, e sim as pessoas.”</p>
                 </blockquote>
 
                 <div class="story-prose">
-                  <p>Entrei no mercado imobiliário de forma inesperada. Fui até uma construtora inicialmente como cliente e, ao final do atendimento, saí de lá como corretor, por conta do meu perfil.</p>
-                  <p>Os primeiros três meses foram de aprendizado e desafios, até realizar minha primeira venda. Depois disso, as coisas começaram a acontecer e minha trajetória ganhou força.</p>
-                  <p>Enfrentamos fases difíceis, momentos de altos e baixos, mas entendi que tudo isso faz parte do processo de crescimento.</p>
-                  <p>Hoje, depois de quase 4 anos no mercado imobiliário, estou na Elos Imobiliária como gestor, vivendo um novo desafio: não apenas construir minha própria trajetória, mas também contribuir para o crescimento de outras pessoas e da empresa.</p>
+                  <p>Há 10 anos, recebi um convite para uma entrevista. Achei que fosse voltar para a contabilidade. Anos antes, eu tinha trabalhado com o CFO da Direcional em um processo de IPO e imaginei que seria uma nova parceria nessa área.</p>
+                  <p>Só quando cheguei lá descobri que a vaga era para corretor de imóveis.</p>
+                  <p>Eu não sabia nada do mercado. Mas os números que me mostraram naquele dia não saíram da minha cabeça, e eu decidi aprender.</p>
+                  <p>Seis meses depois, eu era coordenador de vendas e treinamento. No primeiro ano vieram os prêmios e as bonificações. Depois, a chance de montar meu próprio time.</p>
+                  <p>Foi nesse caminho que conheci o Christian Douglas. Ele começou como parceiro de trabalho e virou um irmão que o mercado me deu.</p>
+                  <p>Foram 8 anos na Direcional, com muita dedicação, metas batidas em equipe e milhões em VGV entregues à companhia.</p>
+                  <p>Até que chegou a hora de construir algo nosso.</p>
+                  <p>Há 2 anos nasceu a Elos Imóveis. O nome fala de conexão: entre pessoas, entre histórias e entre cada cliente e o imóvel certo.</p>
+                  <p>10 anos de mercado. Comecei sem saber nada. Hoje sei que o mais importante nunca foi o imóvel, e sim as pessoas.</p>
                 </div>
 
                 <div class="story-card-foot">
                   <div class="story-tags">
-                    <span>+4 anos de trajetória</span>
-                    <span>Gestão Comercial</span>
-                    <span>Formação de Equipes</span>
+                    <span>10 anos de mercado</span>
+                    <span>8 anos na Direcional</span>
+                    <span>Co-fundador ao lado de Christian Douglas</span>
                   </div>
                   <button type="button" class="story-next-btn" data-story-goto="2">
                     Próxima história: Natália Moreira
@@ -415,7 +443,7 @@
                     <div class="story-photo-layer is-current">
                       <picture>
                         <source srcset="assets/img/equipe/natalia-moreira.webp" type="image/webp">
-                        <img src="assets/img/equipe/natalia-moreira.jpg" alt="Natália Moreira — Sócia e Especialista Imobiliária na Elos Imóveis" width="880" height="1100" loading="lazy" decoding="async">
+                        <img src="assets/img/equipe/natalia-moreira.jpg" alt="Natália Moreira — Coordenadora na Elos Imóveis" width="880" height="1100" loading="lazy" decoding="async">
                       </picture>
                     </div>
                   </div>
@@ -434,7 +462,7 @@
 
               <div class="story-content-col">
                 <div class="story-header-meta">
-                  <span class="story-role-tag">Sócia &amp; Especialista Imobiliária</span>
+                  <span class="story-role-tag">Coordenadora</span>
                   <span class="story-year-tag">Desde 2022 no mercado</span>
                 </div>
                 <h3 class="story-person-name">Natália Moreira</h3>
@@ -453,10 +481,77 @@
                 <div class="story-card-foot">
                   <div class="story-tags">
                     <span>Desde 2022</span>
-                    <span>Consultoria Imobiliária</span>
+                    <span>Coordenação Comercial</span>
                     <span>Evolução Contínua</span>
                   </div>
                   <button type="button" class="story-next-btn" data-story-goto="3">
+                    Próxima história: Thiago Della
+                    <svg class="icon icon-xs" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+                  </button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </article>
+
+        <!-- 04. THIAGO DELLA -->
+        <article class="story-card-wrap" id="historia-thiago">
+          <div class="story-card-3d">
+            <span class="story-card-glare" aria-hidden="true"></span>
+            <div class="story-card-inner">
+
+              <div class="story-media-col">
+                <div class="story-portrait-stage">
+                  <span class="story-frame-accent" aria-hidden="true"></span>
+                  <div class="story-portrait-box">
+                    <span class="story-chapter-pill">Capítulo 04 · Gestão</span>
+                    <div class="story-photo-layer is-current">
+                      <picture>
+                        <source srcset="assets/img/equipe/thiago-della.webp" type="image/webp">
+                        <img src="assets/img/equipe/thiago-della.jpg" alt="Thiago Della — Gerente Comercial na Elos Imobiliária" width="880" height="1100" loading="lazy" decoding="async">
+                      </picture>
+                    </div>
+                  </div>
+
+                  <div class="story-float-badge">
+                    <span class="story-float-icon">
+                      <svg class="icon icon-sm" aria-hidden="true"><use href="#i-award"/></svg>
+                    </span>
+                    <span class="story-float-text">
+                      <strong>Quase 4 anos no mercado</strong>
+                      <span>De cliente em atendimento a Gerente na Elos</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="story-content-col">
+                <div class="story-header-meta">
+                  <span class="story-role-tag">Gerente Comercial</span>
+                  <span class="story-year-tag">Desenvolvimento de Pessoas</span>
+                </div>
+                <h3 class="story-person-name">Thiago Della</h3>
+                <p class="story-headline">De cliente em uma construtora à gestão de alta performance</p>
+
+                <blockquote class="story-pullquote">
+                  <p>“Vivendo um novo desafio: não apenas construir minha própria trajetória, mas também contribuir para o crescimento de outras pessoas e da empresa.”</p>
+                </blockquote>
+
+                <div class="story-prose">
+                  <p>Entrei no mercado imobiliário de forma inesperada. Fui até uma construtora inicialmente como cliente e, ao final do atendimento, saí de lá como corretor, por conta do meu perfil.</p>
+                  <p>Os primeiros três meses foram de aprendizado e desafios, até realizar minha primeira venda. Depois disso, as coisas começaram a acontecer e minha trajetória ganhou força.</p>
+                  <p>Enfrentamos fases difíceis, momentos de altos e baixos, mas entendi que tudo isso faz parte do processo de crescimento.</p>
+                  <p>Hoje, depois de quase 4 anos no mercado imobiliário, estou na Elos Imobiliária como gestor, vivendo um novo desafio: não apenas construir minha própria trajetória, mas também contribuir para o crescimento de outras pessoas e da empresa.</p>
+                </div>
+
+                <div class="story-card-foot">
+                  <div class="story-tags">
+                    <span>+4 anos de trajetória</span>
+                    <span>Gerência Comercial</span>
+                    <span>Formação de Equipes</span>
+                  </div>
+                  <button type="button" class="story-next-btn" data-story-goto="4">
                     Próxima história: Rodolfo Roldan
                     <svg class="icon icon-xs" aria-hidden="true"><use href="#i-arrow-right"/></svg>
                   </button>
@@ -467,7 +562,7 @@
           </div>
         </article>
 
-        <!-- 04. RODOLFO ROLDAN -->
+        <!-- 05. RODOLFO ROLDAN -->
         <article class="story-card-wrap" id="historia-rodolfo">
           <div class="story-card-3d">
             <span class="story-card-glare" aria-hidden="true"></span>
@@ -477,7 +572,7 @@
                 <div class="story-portrait-stage">
                   <span class="story-frame-accent" aria-hidden="true"></span>
                   <div class="story-portrait-box">
-                    <span class="story-chapter-pill">Capítulo 04 · Gestão</span>
+                    <span class="story-chapter-pill">Capítulo 05 · Gestão</span>
                     <div class="story-photo-layer is-current">
                       <picture>
                         <source srcset="assets/img/equipe/rodolfo-roldan.webp" type="image/webp">
@@ -507,22 +602,22 @@
                 <p class="story-headline">Da Engenharia ao domínio do negócio e formação de profissionais</p>
 
                 <blockquote class="story-pullquote">
-                  <p>“Compartilhar minha experiência, desenvolver pessoas e formar profissionais de alta performance, ajudando cada um a conquistar seus próprios resultados.”</p>
+                  <p>“Compartilhar minha expertise, desenvolver pessoas e formar profissionais de alta performance, ajudando cada um a conquistar seus próprios resultados com negociações bem-sucedidas.”</p>
                 </blockquote>
 
                 <div class="story-prose">
                   <p>Minha vida no mercado imobiliário começou de forma inesperada. Inicialmente, ingressei na faculdade de Engenharia, mas, após uma oportunidade em uma construtora, conheci o mercado de vendas imobiliárias e me identifiquei com o modelo de negócio e suas oportunidades de crescimento.</p>
                   <p>No primeiro ano, realizei minha primeira venda (única venda no ano). A partir daí, busquei conhecimento, aperfeiçoamento e desenvolvimento profissional, fiz vários amigos de trabalho na profissão que foram referência para meu crescimento e levo pra vida. Com dedicação e persistência, em aproximadamente dois anos conquistei domínio do negócio e, pouco tempo depois, realizei importantes conquistas pessoais, como meu primeiro imóvel e liberdade financeira que vem melhorando a cada ano.</p>
-                  <p>Hoje, como corretor de imóveis e gestor de vendas, encaro um novo desafio: compartilhar minha experiência, desenvolver pessoas e formar profissionais de alta performance, ajudando cada um a conquistar seus próprios resultados e transformar vidas por meio do mercado imobiliário e pela Graça do Senhor Jesus.</p>
+                  <p>Hoje, como corretor de imóveis e gestor de vendas, encaro um novo desafio: compartilhar minha expertise, desenvolver pessoas e formar profissionais de alta performance, ajudando cada um a conquistar seus próprios resultados com negociações bem-sucedidas, transformando vidas por meio do mercado imobiliário e pela Graça do Senhor Jesus.</p>
                 </div>
 
                 <div class="story-card-foot">
                   <div class="story-tags">
                     <span>Conquista do 1º Imóvel</span>
-                    <span>Gestor de Vendas</span>
+                    <span>Gerente Comercial</span>
                     <span>Alta Performance</span>
                   </div>
-                  <button type="button" class="story-next-btn" data-story-goto="4">
+                  <button type="button" class="story-next-btn" data-story-goto="5">
                     Próxima história: Wesley Navarro
                     <svg class="icon icon-xs" aria-hidden="true"><use href="#i-arrow-right"/></svg>
                   </button>
@@ -533,7 +628,7 @@
           </div>
         </article>
 
-        <!-- 05. WESLEY NAVARRO -->
+        <!-- 06. WESLEY NAVARRO -->
         <article class="story-card-wrap" id="historia-wesley">
           <div class="story-card-3d">
             <span class="story-card-glare" aria-hidden="true"></span>
@@ -543,7 +638,7 @@
                 <div class="story-portrait-stage">
                   <span class="story-frame-accent" aria-hidden="true"></span>
                   <div class="story-portrait-box">
-                    <span class="story-chapter-pill">Capítulo 05 · Crescimento Elos</span>
+                    <span class="story-chapter-pill">Capítulo 06 · Crescimento Elos</span>
                     <div class="story-photo-layer is-current">
                       <picture>
                         <source srcset="assets/img/equipe/wesley-1.webp" type="image/webp">
@@ -781,13 +876,15 @@
         <li><a href="index.html#sobre">Quem Somos</a></li>
         <li><a href="trabalhe-conosco.html">Trabalhe Conosco</a></li>
         <li><a href="index.html#contato">Contato</a></li>
+        <li><a href="politica-de-privacidade/index.html">Política de Privacidade</a></li>
       </ul>
     </div>
 
     <div class="footer-col footer-col-contact">
       <h4>Atendimento</h4>
-      <p><svg class="icon icon-sm" aria-hidden="true"><use href="#i-pin"/></svg> Rua Pedra Bonita, 703 - Prado, Belo Horizonte/MG · CEP 30411-110</p>
+      <p><svg class="icon icon-sm" aria-hidden="true"><use href="#i-pin"/></svg> Rua Pedra Bonita, 703 - Prado, Belo Horizonte/MG · CEP 30411-216</p>
       <p><svg class="icon icon-sm" aria-hidden="true"><use href="#i-phone"/></svg> <a href="tel:+5531992497076">(31) 99249-7076</a></p>
+      <p><svg class="icon icon-sm" aria-hidden="true"><use href="#i-headset"/></svg> Seg. a sex., 9h às 20h · Sáb., 9h às 15h · Dom., fechado</p>
       <p><svg class="icon icon-sm" aria-hidden="true"><use href="#i-shield"/></svg> CRECI 9272-J · CNPJ 58.923.318/0001-24</p>
     </div>
   </div>
@@ -795,7 +892,7 @@
   <div class="footer-bottom">
     <div class="container footer-bottom-inner">
       <span>© <span id="year"></span> ELOS ASSESSORIA IMOBILIÁRIA — CRECI 9272-J · CNPJ 58.923.318/0001-24.</span>
-      <span>Todos os direitos reservados.</span>
+      <span>Todos os direitos reservados · <a href="politica-de-privacidade/index.html">Política de Privacidade</a></span>
     </div>
   </div>
 </footer>

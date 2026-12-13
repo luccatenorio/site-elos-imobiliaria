@@ -539,15 +539,21 @@ passos" acima quando o cliente voltar.
   - **Menu único em todas as 17 páginas**: `Home · Imóveis · Sem Entrada · Minha Casa Minha Vida · Guias · Quem Somos · Contato` + botão `Simular Grátis` (`breakpoint` mobile em `1180px` sincronizado entre `css/style.css` e `js/main.js`). `Trabalhe Conosco` presente no rodapé de todas as páginas.
   - **Renderização Google-First (`[data-reveal]`)**: todo conteúdo já nasce com `opacity: 1` no HTML/CSS (inclusive números reais `250+`, `+2 anos`, `5/5` em `.section-stats`), sem `opacity: 0` nem `filter: blur()`. Nenhum `.section-head` ou título usa `data-reveal`, eliminando sobreposição/fantasma na rolagem e espaços em branco entre seções (`style.css?v=45`, `main.js?v=25`).
 
-## Seção Scrollytelling 3D — "Histórias que Constroem a Elos" (2026-12-12)
+## Seção Scrollytelling 3D — "Histórias que Constroem a Elos" & Alinhamento SEO/LGPD (2026-12-13)
 
-- **Escopo**: Nova seção institucional `#nossa-historia` (`.section-stories`) adicionada em `index.html` (imediatamente após `#sobre`) e em `trabalhe-conosco.html` (imediatamente antes do formulário `#formulario`), contando as trajetórias reais e completas de **Christian Douglas**, **Thiago Della**, **Natália Moreira**, **Rodolfo Roldan** e **Wesley Navarro**.
-- **Pipeline determinístico de fotos (`execution/optimize_team_photos.py`)**:
-  - Padroniza os retratos em `4:5` (`880×1100`, WebP + fallback JPEG, ~28–81 KB em WebP — redução de ~97% frente aos originais DSLR de 6–8 MB) e gera avatares `160×160` (`*-thumb.webp`/`.jpg`, ~2–6 KB) em `assets/img/equipe/`.
-  - Líderes com 2 fotos (`Christian Douglas` e `Wesley Navarro`) contam com alternador tátil 3D (`[data-dual-toggle]`) flutuando em `translateZ(28px)`.
-- **Motor 3D leve (`js/main.js?v=27` e `js/trabalhe.js?v=4`, `css/style.css?v=47`)**:
-  - Mede `getBoundingClientRect()` apenas no wrapper estático `.story-card-wrap` e aplica `translate3d`/`rotateX`/`rotateY`/`scale`/`opacity` via `requestAnimationFrame` no filho `.story-card-3d` (zero jitter de feedback geométrico, `60fps`, ativado apenas quando próximo da viewport via `IntersectionObserver`).
-  - No mobile (`<= 980px`), usa `grid-template-columns: minmax(0, 1fr)` e `min-width: 0` para impedir que a faixa horizontal `.stories-mobile-scroller` alargue a coluna do CSS Grid dentro de `overflow-x: clip`.
+- **Escopo de Lideranças (`#nossa-historia`)**: Seção institucional `.section-stories` em `index.html` e `trabalhe-conosco.html` com os **6 capítulos oficiais**:
+  1. **Christian Douglas** (`Sócio-Fundador & Diretor` — 2 fotos com alternador tátil 3D)
+  2. **Marcos Prates** (`Sócio-Fundador & Diretor` — 10 anos de mercado)
+  3. **Natália Moreira** (`Coordenadora`)
+  4. **Thiago Della** (`Gerente Comercial`)
+  5. **Rodolfo Roldan** (`Gerente Comercial` — redação atualizada conforme solicitação)
+  6. **Wesley Navarro** (`Gerente Comercial` — 2 fotos com alternador tátil 3D)
+- **Pipelines determinísticos em `execution/`**:
+  - `execution/optimize_team_photos.py`: padroniza retratos `4:5` (`880×1100` WebP/JPG) + avatares `160×160` em `assets/img/equipe/`.
+  - `execution/localize_partner_logos.py`: hospeda localmente em `assets/img/parceiros/*.webp`/`.png` as 5 logos de construtoras parceiras (removendo dependência externa de `alphaimoveisbh.com.br`).
+  - `execution/sync_site_global_info.py`: sincroniza em todas as 18 páginas do site o `css/style.css?v=48`, o CEP oficial **`30411-216`**, o horário oficial do Google (**Seg. a sex., 9h às 20h · Sáb., 9h às 15h · Dom., fechado** — no rodapé, contato e `openingHoursSpecification` do JSON-LD) e o link para a página **`politica-de-privacidade/index.html`** (LGPD).
+- **Prova Social Atualizada**: `300+` vendas realizadas e selo oficial **`4,9 ★ · 38 avaliações no Google`** (`data-count="4.9" data-decimals="1"` em `js/main.js?v=27`).
+
 
 
 
